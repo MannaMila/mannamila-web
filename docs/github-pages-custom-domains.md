@@ -7,6 +7,7 @@ This repository owns MannaMila's shared public web source and the GitHub Pages w
 | Repository | Public URL | Custom domain | Purpose |
 | --- | --- | --- | --- |
 | `MannaMila/mannamila-web` | `https://mannamila.github.io/mannamila-web/` | None | Shared widget and product source pages, including `skald/` |
+| `MannaMila/lean-web` | `https://lean.mannamila.com/` | `lean.mannamila.com` | Static proof notebook, published from `lean/public/` with its downloadable source bundle |
 | `MannaMila/skald-web` | `https://skald.mannamila.com/` | `skald.mannamila.com` | Standalone Skald product site at a domain root |
 | `MannaMila/inspire-web` | `https://inspire.mannamila.com/` | `inspire.mannamila.com` | Standalone Mila Inspire placeholder at a domain root |
 | `MannaMila/squash-web` | `https://squash.mannamila.com/` | `squash.mannamila.com` | Standalone Mila Squash product site at a domain root. **Cloudflare-proxied since 2026-11-06** (see below) |

@@ -1,0 +1,1087 @@
+{
+  "lean": "4.33.1",
+  "prelude": "import Mathlib\n\nopen Finset\nopen scoped BigOperators",
+  "proofs": [
+    {
+      "id": "euclid-primes",
+      "name": "Infinitely many primes",
+      "topic": "Number theory",
+      "method": "Contradiction",
+      "rows": [
+        {
+          "source": "Given any natural number n, there is a prime larger than n.",
+          "title": "State Euclid’s theorem",
+          "note": "The existential asks for a prime witness together with a strict lower bound.",
+          "code": [
+            "theorem euclid_primes (n : ℕ) : ∃ p : ℕ, Nat.Prime p ∧ n < p := by"
+          ]
+        },
+        {
+          "source": "The number n! + 1 exceeds one, so it has a prime divisor p.",
+          "title": "Find a prime factor",
+          "note": "exists_prime_and_dvd supplies both primality and divisibility.",
+          "code": [
+            "  have hpos := Nat.factorial_pos n",
+            "  obtain ⟨p, hp, hd⟩ := Nat.exists_prime_and_dvd (n := n.factorial + 1) (by omega)"
+          ]
+        },
+        {
+          "source": "If p ≤ n, then p divides n! as well. Subtracting the two multiples would make p divide 1.",
+          "title": "Rule out every small prime",
+          "note": "dvd_add_right cancels the factorial. A prime cannot divide one.",
+          "code": [
+            "  refine ⟨p, hp, ?_⟩",
+            "  by_contra! h",
+            "  have hf : p ∣ n.factorial := Nat.dvd_factorial hp.pos h",
+            "  exact hp.not_dvd_one ((Nat.dvd_add_right hf).mp hd)"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "n : ℕ\n⊢ ∃ p, Nat.Prime p ∧ n < p",
+        "2": "n : ℕ\nhpos : 0 < n.factorial\np : ℕ\nhp : Nat.Prime p\nhd : p ∣ n.factorial + 1\n⊢ ∃ p, Nat.Prime p ∧ n < p"
+      }
+    },
+    {
+      "id": "euclids-lemma",
+      "name": "Euclid’s lemma",
+      "topic": "Number theory",
+      "method": "Cases",
+      "rows": [
+        {
+          "source": "If a prime p divides ab and does not divide a, it divides b.",
+          "title": "State the claim",
+          "note": "The last two binders are evidence for divisibility and its negation.",
+          "code": [
+            "theorem euclids_lemma (p a b : ℕ) (hp : p.Prime) (h : p ∣ a*b) (ha : ¬p ∣ a) : p ∣ b := by"
+          ]
+        },
+        {
+          "source": "Primality gives two possibilities: p divides a or p divides b.",
+          "title": "Apply the prime-factor property",
+          "note": "dvd_mul is an equivalence; mp uses it in the forward direction.",
+          "code": [
+            "  have alternatives := (hp.dvd_mul.mp h)"
+          ]
+        },
+        {
+          "source": "The hypothesis eliminates the first possibility.",
+          "title": "Eliminate a disjunct",
+          "note": "resolve_left takes the negation of the left alternative and returns the right one.",
+          "code": [
+            "  exact alternatives.resolve_left ha"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "p a b : ℕ\nhp : Nat.Prime p\nh : p ∣ a * b\nha : ¬p ∣ a\n⊢ p ∣ b",
+        "2": "p a b : ℕ\nhp : Nat.Prime p\nh : p ∣ a * b\nha : ¬p ∣ a\nalternatives : p ∣ a ∨ p ∣ b\n⊢ p ∣ b"
+      }
+    },
+    {
+      "id": "square-root-two",
+      "name": "No fraction in lowest terms squares to two",
+      "topic": "Number theory",
+      "method": "Contradiction",
+      "rows": [
+        {
+          "source": "Coprime natural numbers a and b cannot satisfy a² = 2b². Thus a reduced fraction cannot represent √2.",
+          "title": "Clear the denominator",
+          "note": "Coprimality is the reduced-fraction condition; the equation is the result of squaring and clearing denominators.",
+          "code": [
+            "theorem sqrt_two_reduced (a b : ℕ) (hcop : Nat.Coprime a b) : a^2 ≠ 2*b^2 := by"
+          ]
+        },
+        {
+          "source": "Suppose the equation holds. Since 2 divides a², primality forces 2 to divide a. Write a = 2k.",
+          "title": "Extract a factor of two",
+          "note": "dvd_of_dvd_pow reduces divisibility of a power to divisibility of its base.",
+          "code": [
+            "  intro h",
+            "  have ha : 2 ∣ a := Nat.prime_two.dvd_of_dvd_pow (h ▸ dvd_mul_right 2 (b^2))",
+            "  obtain ⟨k, hk⟩ := ha"
+          ]
+        },
+        {
+          "source": "Substituting gives b² = 2k². The same argument makes b even.",
+          "title": "Repeat the parity argument",
+          "note": "nlinarith cancels the common factor after the substitution.",
+          "code": [
+            "  have hb2 : b^2 = 2*k^2 := by rw [hk] at h; nlinarith",
+            "  have hb : 2 ∣ b := Nat.prime_two.dvd_of_dvd_pow (hb2 ▸ dvd_mul_right 2 (k^2))"
+          ]
+        },
+        {
+          "source": "Now 2 divides gcd(a,b), which is 1. This is impossible.",
+          "title": "Contradict coprimality",
+          "note": "dvd_gcd combines the two divisibility witnesses.",
+          "code": [
+            "  have both := Nat.dvd_gcd (show 2 ∣ a from ⟨k,hk⟩) hb",
+            "  rw [hcop.gcd_eq_one] at both",
+            "  exact Nat.prime_two.not_dvd_one both"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "a b : ℕ\nhcop : a.Coprime b\n⊢ a ^ 2 ≠ 2 * b ^ 2",
+        "2": "a b : ℕ\nhcop : a.Coprime b\nh : a ^ 2 = 2 * b ^ 2\nk : ℕ\nhk : a = 2 * k\n⊢ False",
+        "3": "a b : ℕ\nhcop : a.Coprime b\nh : a ^ 2 = 2 * b ^ 2\nk : ℕ\nhk : a = 2 * k\nhb2 : b ^ 2 = 2 * k ^ 2\nhb : 2 ∣ b\n⊢ False"
+      }
+    },
+    {
+      "id": "consecutive-product",
+      "name": "Consecutive integers have even product",
+      "topic": "Number theory",
+      "method": "Cases",
+      "rows": [
+        {
+          "source": "For every integer n, the product n(n+1) is even.",
+          "title": "Express evenness",
+          "note": "A witness k certifies that the product is twice an integer.",
+          "code": [
+            "theorem consecutive_product (n : ℤ) : ∃ k : ℤ, n*(n+1) = 2*k := by"
+          ]
+        },
+        {
+          "source": "Divide n by two. Its remainder is either zero or one.",
+          "title": "Split by parity",
+          "note": "omega handles integer division and remainder by a fixed positive constant.",
+          "code": [
+            "  have h : n = 2*(n/2) ∨ n = 2*(n/2)+1 := by omega"
+          ]
+        },
+        {
+          "source": "If n = 2q, take k = q(n+1). If n = 2q+1, take k = n(q+1).",
+          "title": "Construct a witness in each case",
+          "note": "Each branch supplies a factor and checks the equality by multiplication.",
+          "code": [
+            "  rcases h with h | h",
+            "  · exact ⟨n/2*(n+1), by linear_combination (n+1)*h⟩",
+            "  · exact ⟨n*(n/2+1), by linear_combination n*h⟩"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "n : ℤ\n⊢ ∃ k, n * (n + 1) = 2 * k",
+        "2": "n : ℤ\nh : n = 2 * (n / 2) ∨ n = 2 * (n / 2) + 1\n⊢ ∃ k, n * (n + 1) = 2 * k"
+      }
+    },
+    {
+      "id": "euclidean-algorithm",
+      "name": "The Euclidean algorithm",
+      "topic": "Number theory",
+      "method": "Divisibility",
+      "rows": [
+        {
+          "source": "For natural numbers a and b, gcd(a,b) = gcd(b,a mod b).",
+          "title": "Identify the invariant",
+          "note": "The gcd stays fixed when the larger division problem is replaced by its remainder.",
+          "code": [
+            "theorem euclidean_step (a b : ℕ) : a.gcd b = b.gcd (a%b) := by"
+          ]
+        },
+        {
+          "source": "Swap a and b. The defining recurrence of the gcd replaces (b,a) by (a mod b,b).",
+          "title": "Apply Euclid’s recurrence",
+          "note": "gcd_rec expresses the recursive step of the algorithm as an equality.",
+          "code": [
+            "  have step : a.gcd b = (a%b).gcd b := (Nat.gcd_comm a b).trans (Nat.gcd_rec b a)"
+          ]
+        },
+        {
+          "source": "Swap the final pair to put the divisor first.",
+          "title": "Use symmetry",
+          "note": "trans chains the recurrence with commutativity of the gcd.",
+          "code": [
+            "  exact step.trans (Nat.gcd_comm _ _)"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "a b : ℕ\n⊢ a.gcd b = b.gcd (a % b)",
+        "2": "a b : ℕ\nstep : a.gcd b = (a % b).gcd b\n⊢ a.gcd b = b.gcd (a % b)"
+      }
+    },
+    {
+      "id": "triangular-numbers",
+      "name": "Gauss’s sum of the first n integers",
+      "topic": "Sums and counting",
+      "method": "Induction",
+      "rows": [
+        {
+          "source": "Twice the sum of the first n positive integers is n(n+1).",
+          "title": "Avoid fractions",
+          "note": "range n enumerates 0 through n−1, so i+1 enumerates the positive summands.",
+          "code": [
+            "theorem triangular_numbers (n : ℕ) : 2*(∑ i ∈ range n, (i+1)) = n*(n+1) := by"
+          ]
+        },
+        {
+          "source": "At n = 0 the sum is empty. For the induction step, separate the new term n+1.",
+          "title": "Induct on the upper bound",
+          "note": "sum_range_succ exposes the last summand.",
+          "code": [
+            "  induction n with",
+            "  | zero => simp",
+            "  | succ n ih =>",
+            "    rw [sum_range_succ, Nat.mul_add, ih]"
+          ]
+        },
+        {
+          "source": "The old contribution n(n+1) plus 2(n+1) factors as (n+1)(n+2).",
+          "title": "Close the polynomial identity",
+          "note": "ring proves equality by putting both polynomials in normal form.",
+          "code": [
+            "    ring"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "n : ℕ\n⊢ 2 * ∑ i ∈ range n, (i + 1) = n * (n + 1)",
+        "2": "case succ\nn : ℕ\nih : 2 * ∑ i ∈ range n, (i + 1) = n * (n + 1)\n⊢ n * (n + 1) + 2 * (n + 1) = (n + 1) * (n + 1 + 1)"
+      }
+    },
+    {
+      "id": "odd-squares",
+      "name": "Odd numbers sum to a square",
+      "topic": "Sums and counting",
+      "method": "Induction",
+      "rows": [
+        {
+          "source": "The sum 1 + 3 + ⋯ + (2n−1) equals n², including the empty sum for n = 0.",
+          "title": "Index the odd numbers",
+          "note": "The summand 2i+1 starts at one when i is zero.",
+          "code": [
+            "theorem odd_squares (n : ℕ) : (∑ i ∈ range n, (2*i+1)) = n^2 := by"
+          ]
+        },
+        {
+          "source": "Start with 0 = 0². Appending the next odd integer adds 2n+1 to n².",
+          "title": "Use the induction hypothesis",
+          "note": "Rewriting with ih replaces the old partial sum by a square.",
+          "code": [
+            "  induction n with",
+            "  | zero => simp",
+            "  | succ n ih =>",
+            "    rw [sum_range_succ, ih]"
+          ]
+        },
+        {
+          "source": "The resulting expression is n² + 2n + 1 = (n+1)².",
+          "title": "Recognize a square",
+          "note": "ring checks the successor identity over natural numbers.",
+          "code": [
+            "    ring"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "n : ℕ\n⊢ ∑ i ∈ range n, (2 * i + 1) = n ^ 2",
+        "2": "case succ\nn : ℕ\nih : ∑ i ∈ range n, (2 * i + 1) = n ^ 2\n⊢ n ^ 2 + (2 * n + 1) = (n + 1) ^ 2"
+      }
+    },
+    {
+      "id": "sum-of-squares",
+      "name": "The sum of squares",
+      "topic": "Sums and counting",
+      "method": "Induction",
+      "rows": [
+        {
+          "source": "Six times the sum of 1² through n² equals n(n+1)(2n+1).",
+          "title": "State the integer identity",
+          "note": "Multiplying by six removes the denominator from the usual formula.",
+          "code": [
+            "theorem sum_squares (n : ℕ) : 6*(∑ i ∈ range n, (i+1)^2) = n*(n+1)*(2*n+1) := by"
+          ]
+        },
+        {
+          "source": "The formula holds for the empty sum. Going from n to n+1 adds six times (n+1)².",
+          "title": "Isolate the new square",
+          "note": "Distribute six over the enlarged sum and substitute the induction hypothesis.",
+          "code": [
+            "  induction n with",
+            "  | zero => simp",
+            "  | succ n ih =>",
+            "    rw [sum_range_succ, Nat.mul_add, ih]"
+          ]
+        },
+        {
+          "source": "Collecting the two terms gives (n+1)(n+2)(2n+3).",
+          "title": "Factor the successor expression",
+          "note": "ring proves the polynomial factorization without dividing natural numbers.",
+          "code": [
+            "    ring"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "n : ℕ\n⊢ 6 * ∑ i ∈ range n, (i + 1) ^ 2 = n * (n + 1) * (2 * n + 1)",
+        "2": "case succ\nn : ℕ\nih : 6 * ∑ i ∈ range n, (i + 1) ^ 2 = n * (n + 1) * (2 * n + 1)\n⊢ n * (n + 1) * (2 * n + 1) + 6 * (n + 1) ^ 2 = (n + 1) * (n + 1 + 1) * (2 * (n + 1) + 1)"
+      }
+    },
+    {
+      "id": "geometric-series",
+      "name": "The finite geometric series",
+      "topic": "Sums and counting",
+      "method": "Induction",
+      "rows": [
+        {
+          "source": "For any real r, multiplying 1+r+⋯+rⁿ⁻¹ by r−1 gives rⁿ−1. The formula also holds at r=1.",
+          "title": "Use a division-free identity",
+          "note": "The exponent n is the number of terms.",
+          "code": [
+            "theorem geometric_series (r : ℝ) (n : ℕ) : (r-1)*(∑ i ∈ range n, r^i) = r^n-1 := by"
+          ]
+        },
+        {
+          "source": "The empty sum gives 0 = 1−1. Append rⁿ and distribute the factor r−1.",
+          "title": "Extend the partial sum",
+          "note": "The induction hypothesis evaluates the old product.",
+          "code": [
+            "  induction n with",
+            "  | zero => simp",
+            "  | succ n ih =>",
+            "    rw [sum_range_succ, mul_add, ih, pow_succ]"
+          ]
+        },
+        {
+          "source": "The two occurrences of rⁿ cancel, leaving rⁿr−1.",
+          "title": "Cancel the middle terms",
+          "note": "ring checks the rearrangement after pow_succ expands the new power.",
+          "code": [
+            "    ring"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "r : ℝ\nn : ℕ\n⊢ (r - 1) * ∑ i ∈ range n, r ^ i = r ^ n - 1",
+        "2": "case succ\nr : ℝ\nn : ℕ\nih : (r - 1) * ∑ i ∈ range n, r ^ i = r ^ n - 1\n⊢ r ^ n - 1 + (r - 1) * r ^ n = r ^ n * r - 1"
+      }
+    },
+    {
+      "id": "pigeonhole",
+      "name": "The pigeonhole principle",
+      "topic": "Sums and counting",
+      "method": "Contradiction",
+      "rows": [
+        {
+          "source": "Any map from n+1 objects to n boxes puts two different objects in the same box.",
+          "title": "Model finite sets",
+          "note": "Fin n is a type with exactly n elements.",
+          "code": [
+            "theorem pigeonhole (n : ℕ) (f : Fin (n+1) → Fin n) : ∃ a b, a ≠ b ∧ f a = f b := by"
+          ]
+        },
+        {
+          "source": "If there were no collision, equal images would always have equal preimages.",
+          "title": "Turn absence into injectivity",
+          "note": "A pair with equal images and unequal inputs would directly witness the conclusion.",
+          "code": [
+            "  by_contra no",
+            "  have inj : Function.Injective f := by",
+            "    intro a b hab",
+            "    by_contra hne",
+            "    exact no ⟨a,b,hne,hab⟩"
+          ]
+        },
+        {
+          "source": "An injection cannot increase cardinality from target to source. It would force n+1 ≤ n.",
+          "title": "Count the two finite types",
+          "note": "card_le_of_injective is the library counting lemma used here.",
+          "code": [
+            "  have h := Fintype.card_le_of_injective f inj",
+            "  simp at h"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "n : ℕ\nf : Fin (n + 1) → Fin n\n⊢ ∃ a b, a ≠ b ∧ f a = f b",
+        "2": "n : ℕ\nf : Fin (n + 1) → Fin n\nno : ¬∃ a b, a ≠ b ∧ f a = f b\ninj : Function.Injective f\n⊢ False"
+      }
+    },
+    {
+      "id": "difference-squares",
+      "name": "Difference of two squares",
+      "topic": "Algebra",
+      "method": "Factorization",
+      "rows": [
+        {
+          "source": "For real a and b, (a−b)(a+b) equals a²−b².",
+          "title": "State the identity",
+          "note": "Both sides inhabit the real numbers.",
+          "code": [
+            "theorem difference_squares (a b : ℝ) : (a-b)*(a+b) = a^2-b^2 := by"
+          ]
+        },
+        {
+          "source": "Distribute each term of the first factor across the second.",
+          "title": "Expand the product",
+          "note": "calc lists consecutive equalities in the order of the calculation.",
+          "code": [
+            "  calc",
+            "    (a-b)*(a+b) = a*a+a*b-b*a-b*b := by ring",
+            "    _ = a^2-b^2 := by ring"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "a b : ℝ\n⊢ (a - b) * (a + b) = a ^ 2 - b ^ 2"
+      }
+    },
+    {
+      "id": "binomial-square",
+      "name": "The binomial square",
+      "topic": "Algebra",
+      "method": "Expansion",
+      "rows": [
+        {
+          "source": "Squaring a+b gives a²+2ab+b².",
+          "title": "State the expansion",
+          "note": "The superscript in mathematical notation is written with ^ in Lean.",
+          "code": [
+            "theorem binomial_square (a b : ℝ) : (a+b)^2 = a^2+2*a*b+b^2 := by"
+          ]
+        },
+        {
+          "source": "Write the square as a product. Distributing gives two mixed products ab and ba, which combine to 2ab.",
+          "title": "Expand and collect terms",
+          "note": "pow_two turns the power into multiplication, then ring collects like terms.",
+          "code": [
+            "  rw [pow_two]",
+            "  ring"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "a b : ℝ\n⊢ (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2"
+      }
+    },
+    {
+      "id": "sophie-germain",
+      "name": "Sophie Germain’s identity",
+      "topic": "Algebra",
+      "method": "Factorization",
+      "rows": [
+        {
+          "source": "a⁴+4b⁴ factors as (a²−2ab+2b²)(a²+2ab+2b²).",
+          "title": "Identify the factors",
+          "note": "The two factors differ only in the sign of their middle terms.",
+          "code": [
+            "theorem sophie_germain (a b : ℤ) : a^4+4*b^4 = (a^2-2*a*b+2*b^2)*(a^2+2*a*b+2*b^2) := by"
+          ]
+        },
+        {
+          "source": "Add and subtract 4a²b² to write the expression as (a²+2b²)²−(2ab)².",
+          "title": "Complete the square",
+          "note": "The intermediate equality exposes a difference of squares.",
+          "code": [
+            "  calc",
+            "    a^4+4*b^4 = (a^2+2*b^2)^2-(2*a*b)^2 := by ring",
+            "    _ = _ := by ring"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "a b : ℤ\n⊢ a ^ 4 + 4 * b ^ 4 = (a ^ 2 - 2 * a * b + 2 * b ^ 2) * (a ^ 2 + 2 * a * b + 2 * b ^ 2)"
+      }
+    },
+    {
+      "id": "vieta",
+      "name": "Vieta’s formulas",
+      "topic": "Algebra",
+      "method": "Expansion",
+      "rows": [
+        {
+          "source": "If r+s = −b and rs = c, then (x−r)(x−s) = x²+bx+c.",
+          "title": "Connect roots and coefficients",
+          "note": "This is the coefficient identity for a monic quadratic.",
+          "code": [
+            "theorem vieta (r s b c x : ℝ) (hs : r+s = -b) (hp : r*s=c) : (x-r)*(x-s)=x^2+b*x+c := by"
+          ]
+        },
+        {
+          "source": "Multiply the factors and collect the coefficient of x.",
+          "title": "Expand the factorization",
+          "note": "The linear term depends on the sum of the roots; the constant term is their product.",
+          "code": [
+            "  calc",
+            "    (x-r)*(x-s) = x^2-(r+s)*x+r*s := by ring",
+            "    _ = x^2+b*x+c := by rw [hs,hp]; ring"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "r s b c x : ℝ\nhs : r + s = -b\nhp : r * s = c\n⊢ (x - r) * (x - s) = x ^ 2 + b * x + c"
+      }
+    },
+    {
+      "id": "discriminant",
+      "name": "Completing the square",
+      "topic": "Algebra",
+      "method": "Factorization",
+      "rows": [
+        {
+          "source": "If ax²+bx+c=0, then (2ax+b)² = b²−4ac.",
+          "title": "Identify the discriminant",
+          "note": "This identity is the algebraic step behind the quadratic formula.",
+          "code": [
+            "theorem discriminant (a b c x : ℝ) (h : a*x^2+b*x+c=0) : (2*a*x+b)^2=b^2-4*a*c := by"
+          ]
+        },
+        {
+          "source": "The difference between the proposed sides is exactly 4a times the original quadratic.",
+          "title": "Exhibit a multiple of the hypothesis",
+          "note": "linear_combination 4*a*h checks the multiplier and normalizes the resulting polynomial.",
+          "code": [
+            "  linear_combination 4*a*h"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "a b c x : ℝ\nh : a * x ^ 2 + b * x + c = 0\n⊢ (2 * a * x + b) ^ 2 = b ^ 2 - 4 * a * c"
+      }
+    },
+    {
+      "id": "am-gm",
+      "name": "Arithmetic–geometric mean",
+      "topic": "Inequalities",
+      "method": "Nonnegative square",
+      "rows": [
+        {
+          "source": "For nonnegative real a and b, 2√(ab) ≤ a+b.",
+          "title": "State two-variable AM–GM",
+          "note": "The hypotheses allow us to square the individual square roots.",
+          "code": [
+            "theorem am_gm (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : 2*Real.sqrt (a*b) ≤ a+b := by"
+          ]
+        },
+        {
+          "source": "The square (√a−√b)² is nonnegative.",
+          "title": "Produce a lower bound",
+          "note": "sq_nonneg provides the inequality we will expand.",
+          "code": [
+            "  have h := sq_nonneg (Real.sqrt a - Real.sqrt b)"
+          ]
+        },
+        {
+          "source": "Expand, use (√a)²=a and (√b)²=b, and move the cross term to the other side.",
+          "title": "Simplify the radicals",
+          "note": "sqrt_mul replaces the square root of the product; nlinarith combines the squared identities.",
+          "code": [
+            "  rw [Real.sqrt_mul ha]",
+            "  nlinarith [Real.sq_sqrt ha,Real.sq_sqrt hb]"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "a b : ℝ\nha : 0 ≤ a\nhb : 0 ≤ b\n⊢ 2 * √(a * b) ≤ a + b",
+        "2": "a b : ℝ\nha : 0 ≤ a\nhb : 0 ≤ b\nh : 0 ≤ (√a - √b) ^ 2\n⊢ 2 * √(a * b) ≤ a + b"
+      }
+    },
+    {
+      "id": "cauchy-schwarz",
+      "name": "Cauchy–Schwarz in the plane",
+      "topic": "Inequalities",
+      "method": "Nonnegative square",
+      "rows": [
+        {
+          "source": "(ax+by)² ≤ (a²+b²)(x²+y²) for real a,b,x,y.",
+          "title": "Bound a dot product",
+          "note": "This is the squared two-dimensional Cauchy–Schwarz inequality.",
+          "code": [
+            "theorem plane_cauchy (a b x y : ℝ) : (a*x+b*y)^2 ≤ (a^2+b^2)*(x^2+y^2) := by"
+          ]
+        },
+        {
+          "source": "Subtract the left side from the right. Everything cancels except (ay−bx)².",
+          "title": "Use Lagrange’s identity",
+          "note": "ring certifies the exact algebraic difference.",
+          "code": [
+            "  have identity : (a^2+b^2)*(x^2+y^2)-(a*x+b*y)^2=(a*y-b*x)^2 := by ring"
+          ]
+        },
+        {
+          "source": "A square cannot be negative, so the difference has the required sign.",
+          "title": "Compare the two sides",
+          "note": "linarith uses the identity and the known sign of its right side.",
+          "code": [
+            "  linarith [sq_nonneg (a*y-b*x)]"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "a b x y : ℝ\n⊢ (a * x + b * y) ^ 2 ≤ (a ^ 2 + b ^ 2) * (x ^ 2 + y ^ 2)",
+        "2": "a b x y : ℝ\nidentity : (a ^ 2 + b ^ 2) * (x ^ 2 + y ^ 2) - (a * x + b * y) ^ 2 = (a * y - b * x) ^ 2\n⊢ (a * x + b * y) ^ 2 ≤ (a ^ 2 + b ^ 2) * (x ^ 2 + y ^ 2)"
+      }
+    },
+    {
+      "id": "triangle-inequality",
+      "name": "The triangle inequality on the line",
+      "topic": "Inequalities",
+      "method": "Order bounds",
+      "rows": [
+        {
+          "source": "For real x,y, the absolute value of their sum is at most |x|+|y|.",
+          "title": "Express distance from zero",
+          "note": "Lean’s absolute-value notation uses a vertical bar on each side.",
+          "code": [
+            "theorem triangle_line (x y : ℝ) : |x+y| ≤ |x|+|y| := by"
+          ]
+        },
+        {
+          "source": "Each of x and y lies between its negative absolute value and its absolute value.",
+          "title": "Split the absolute bound",
+          "note": "abs_le turns the target into lower and upper inequalities.",
+          "code": [
+            "  apply abs_le.mpr"
+          ]
+        },
+        {
+          "source": "Add the lower bounds for the first inequality and the upper bounds for the second.",
+          "title": "Combine the bounds",
+          "note": "constructor makes two goals; linarith checks each sum.",
+          "code": [
+            "  constructor",
+            "  · linarith [neg_abs_le x,neg_abs_le y]",
+            "  · linarith [le_abs_self x,le_abs_self y]"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "x y : ℝ\n⊢ |x + y| ≤ |x| + |y|",
+        "2": "x y : ℝ\n⊢ -(|x| + |y|) ≤ x + y ∧ x + y ≤ |x| + |y|"
+      }
+    },
+    {
+      "id": "bernoulli",
+      "name": "Bernoulli’s inequality",
+      "topic": "Inequalities",
+      "method": "Induction",
+      "rows": [
+        {
+          "source": "For real x ≥ −1 and natural n, (1+x)ⁿ ≥ 1+nx.",
+          "title": "State a power bound",
+          "note": "Lean coerces the natural exponent to a real only in the linear expression.",
+          "code": [
+            "theorem bernoulli (x : ℝ) (hx : -1 ≤ x) (n : ℕ) : 1+(n:ℝ)*x ≤ (1+x)^n := by"
+          ]
+        },
+        {
+          "source": "The base case is equality. Multiplying the induction hypothesis by 1+x preserves its direction.",
+          "title": "Multiply by a nonnegative factor",
+          "note": "mul_le_mul_of_nonneg_right requires a separate proof that 1+x ≥ 0.",
+          "code": [
+            "  induction n with",
+            "  | zero => simp",
+            "  | succ n ih =>",
+            "    have h := mul_le_mul_of_nonneg_right ih (show 0 ≤ 1+x by linarith)",
+            "    rw [pow_succ]",
+            "    push_cast"
+          ]
+        },
+        {
+          "source": "Expanding the product introduces the nonnegative extra term nx², which can be discarded.",
+          "title": "Drop a nonnegative term",
+          "note": "positivity checks the sign of the product of the natural cast and a square.",
+          "code": [
+            "    have extra : 0 ≤ (n:ℝ)*x^2 := by positivity",
+            "    nlinarith"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "x : ℝ\nhx : -1 ≤ x\nn : ℕ\n⊢ 1 + ↑n * x ≤ (1 + x) ^ n",
+        "2": "case succ\nx : ℝ\nhx : -1 ≤ x\nn : ℕ\nih : 1 + ↑n * x ≤ (1 + x) ^ n\nh : (1 + ↑n * x) * (1 + x) ≤ (1 + x) ^ n * (1 + x)\n⊢ 1 + (↑n + 1) * x ≤ (1 + x) ^ n * (1 + x)"
+      }
+    },
+    {
+      "id": "midpoint",
+      "name": "The midpoint lies strictly between",
+      "topic": "Inequalities",
+      "method": "Order bounds",
+      "rows": [
+        {
+          "source": "Between any two distinct ordered real numbers there is another real number.",
+          "title": "Prove density of the real order",
+          "note": "The two inequalities in the goal share the same existential witness.",
+          "code": [
+            "theorem midpoint (a b : ℝ) (h : a<b) : ∃ c, a<c ∧ c<b := by"
+          ]
+        },
+        {
+          "source": "Take c = (a+b)/2. Its distance from either endpoint is (b−a)/2, which is positive.",
+          "title": "Give an explicit witness",
+          "note": "refine supplies the midpoint; the two holes ask for its lower and upper bounds.",
+          "code": [
+            "  refine ⟨(a+b)/2, ?_, ?_⟩",
+            "  · linarith",
+            "  · linarith"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "a b : ℝ\nh : a < b\n⊢ ∃ c, a < c ∧ c < b"
+      }
+    },
+    {
+      "id": "cantor",
+      "name": "Cantor’s diagonal argument",
+      "topic": "Sets and functions",
+      "method": "Diagonalization",
+      "rows": [
+        {
+          "source": "No function from a type X to its power set can be onto.",
+          "title": "Interpret the power set",
+          "note": "A value of type Set X is a subset of X. Surjectivity means every subset is hit.",
+          "code": [
+            "theorem cantor (X : Type*) (f : X → Set X) : ¬Function.Surjective f := by"
+          ]
+        },
+        {
+          "source": "Suppose f is onto. Form the diagonal set D of all x that do not belong to f(x).",
+          "title": "Define the diagonal set",
+          "note": "The predicate after the vertical bar defines membership in D.",
+          "code": [
+            "  intro surj",
+            "  let D : Set X := {x | x ∉ f x}"
+          ]
+        },
+        {
+          "source": "Some a must satisfy f(a)=D. Then a belongs to D exactly when it does not belong to D.",
+          "title": "Evaluate at the chosen preimage",
+          "note": "obtain extracts a preimage; rewriting changes f a into D.",
+          "code": [
+            "  obtain ⟨a, ha⟩ := surj D",
+            "  have flip : a ∈ D ↔ a ∉ D := by",
+            "    change a ∉ f a ↔ a ∉ D",
+            "    rw [ha]"
+          ]
+        },
+        {
+          "source": "Either choice of membership contradicts this equivalence.",
+          "title": "Close the contradiction",
+          "note": "tauto checks the propositional contradiction encoded by flip.",
+          "code": [
+            "  tauto"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "X : Type u_1\nf : X → Set X\n⊢ ¬Function.Surjective f",
+        "2": "X : Type u_1\nf : X → Set X\nsurj : Function.Surjective f\nD : Set X := {x | x ∉ f x}\n⊢ False",
+        "3": "X : Type u_1\nf : X → Set X\nsurj : Function.Surjective f\nD : Set X := {x | x ∉ f x}\na : X\nha : f a = D\nflip : a ∈ D ↔ a ∉ D\n⊢ False"
+      }
+    },
+    {
+      "id": "de-morgan",
+      "name": "De Morgan’s law for sets",
+      "topic": "Sets and functions",
+      "method": "Element chasing",
+      "rows": [
+        {
+          "source": "The complement of a union is the intersection of the two complements.",
+          "title": "Translate set operations",
+          "note": "The superscript ᶜ is complement in the ambient type.",
+          "code": [
+            "theorem de_morgan (X : Type*) (A B : Set X) : (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ := by"
+          ]
+        },
+        {
+          "source": "Fix an element x. Being outside the union means that neither membership alternative holds.",
+          "title": "Reduce equality to membership",
+          "note": "ext introduces an arbitrary element and replaces set equality by an equivalence.",
+          "code": [
+            "  ext x",
+            "  change (¬(x ∈ A ∨ x ∈ B)) ↔ (x ∉ A ∧ x ∉ B)"
+          ]
+        },
+        {
+          "source": "Excluding both alternatives is equivalent to excluding each one separately.",
+          "title": "Apply propositional logic",
+          "note": "tauto discharges both directions of De Morgan’s law.",
+          "code": [
+            "  tauto"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "X : Type u_1\nA B : Set X\n⊢ (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ",
+        "2": "X : Type u_1\nA B : Set X\nx : X\n⊢ ¬(x ∈ A ∨ x ∈ B) ↔ x ∉ A ∧ x ∉ B"
+      }
+    },
+    {
+      "id": "distributive-sets",
+      "name": "Intersection distributes over union",
+      "topic": "Sets and functions",
+      "method": "Cases",
+      "rows": [
+        {
+          "source": "A ∩ (B ∪ C) equals (A ∩ B) ∪ (A ∩ C).",
+          "title": "State the distributive law",
+          "note": "Intersections become conjunctions of membership conditions.",
+          "code": [
+            "theorem distributive_sets (X : Type*) (A B C : Set X) : A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C) := by"
+          ]
+        },
+        {
+          "source": "An element on the left is in A and is either in B or in C. Split on those two alternatives.",
+          "title": "Expose the membership conditions",
+          "note": "change unfolds the set operations without changing the proposition.",
+          "code": [
+            "  ext x",
+            "  change (x ∈ A ∧ (x ∈ B ∨ x ∈ C)) ↔ ((x ∈ A ∧ x ∈ B) ∨ (x ∈ A ∧ x ∈ C))"
+          ]
+        },
+        {
+          "source": "This places x in one of the two intersections. Conversely, either intersection puts x in A and in the union.",
+          "title": "Prove both inclusions at once",
+          "note": "tauto checks the case split in both directions of the equivalence.",
+          "code": [
+            "  tauto"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "X : Type u_1\nA B C : Set X\n⊢ A ∩ (B ∪ C) = A ∩ B ∪ A ∩ C",
+        "2": "X : Type u_1\nA B C : Set X\nx : X\n⊢ x ∈ A ∧ (x ∈ B ∨ x ∈ C) ↔ x ∈ A ∧ x ∈ B ∨ x ∈ A ∧ x ∈ C"
+      }
+    },
+    {
+      "id": "left-inverse",
+      "name": "A left inverse implies injectivity",
+      "topic": "Sets and functions",
+      "method": "Cancellation",
+      "rows": [
+        {
+          "source": "If g(f(x))=x for every x, then f is injective.",
+          "title": "State the cancellation principle",
+          "note": "LeftInverse g f is the pointwise equation g (f x) = x.",
+          "code": [
+            "theorem left_inverse (X Y : Type*) (f : X → Y) (g : Y → X) (inv : Function.LeftInverse g f) : Function.Injective f := by"
+          ]
+        },
+        {
+          "source": "Suppose f(a)=f(b). Apply g to both sides.",
+          "title": "Map an equality",
+          "note": "congrArg carries equality through any function.",
+          "code": [
+            "  intro a b h",
+            "  have eq := congrArg g h"
+          ]
+        },
+        {
+          "source": "The two sides simplify to a and b by the left-inverse hypothesis.",
+          "title": "Cancel the composition",
+          "note": "simpa uses the pointwise inverse equation to simplify the supplied equality.",
+          "code": [
+            "  simpa only [inv a, inv b] using eq"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "X : Type u_1\nY : Type u_2\nf : X → Y\ng : Y → X\ninv : Function.LeftInverse g f\n⊢ Function.Injective f",
+        "2": "X : Type u_1\nY : Type u_2\nf : X → Y\ng : Y → X\ninv : Function.LeftInverse g f\na b : X\nh : f a = f b\neq : g (f a) = g (f b)\n⊢ a = b"
+      }
+    },
+    {
+      "id": "unique-inverse",
+      "name": "Uniqueness of inverses",
+      "topic": "Sets and functions",
+      "method": "Equality chain",
+      "rows": [
+        {
+          "source": "If g is a left inverse of f and h is a right inverse of f, then g=h.",
+          "title": "Compare two candidate inverses",
+          "note": "Left and right inverse assumptions give equations on different domains.",
+          "code": [
+            "theorem unique_inverse (X Y : Type*) (f : X → Y) (g h : Y → X)",
+            "    (left : Function.LeftInverse g f) (right : Function.RightInverse h f) : g = h := by"
+          ]
+        },
+        {
+          "source": "Fix y. Since f(h(y))=y, we may replace y in g(y) by f(h(y)).",
+          "title": "Compare the functions pointwise",
+          "note": "funext turns function equality into an equality at each argument.",
+          "code": [
+            "  funext y",
+            "  calc",
+            "    g y = g (f (h y)) := congrArg g (right y).symm",
+            "    _ = h y := left (h y)"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "X : Type u_1\nY : Type u_2\nf : X → Y\ng h : Y → X\nleft : Function.LeftInverse g f\nright : Function.RightInverse h f\n⊢ g = h"
+      }
+    },
+    {
+      "id": "pythagorean-triples",
+      "name": "Euclid’s Pythagorean triples",
+      "topic": "Coordinate geometry",
+      "method": "Polynomial identity",
+      "rows": [
+        {
+          "source": "For integers m and n, put a=m²−n², b=2mn and c=m²+n². Then a²+b²=c².",
+          "title": "Parameterize the three sides",
+          "note": "This constructs integer solutions of the Pythagorean equation.",
+          "code": [
+            "theorem pythagorean_triples (m n : ℤ) : (m^2-n^2)^2+(2*m*n)^2=(m^2+n^2)^2 := by"
+          ]
+        },
+        {
+          "source": "Expanding the left side leaves m⁴+2m²n²+n⁴, exactly the expansion of c².",
+          "title": "Compare polynomial coefficients",
+          "note": "calc gives the shared expansion and ring verifies each equality.",
+          "code": [
+            "  calc",
+            "    (m^2-n^2)^2+(2*m*n)^2=m^4+2*m^2*n^2+n^4 := by ring",
+            "    _=(m^2+n^2)^2 := by ring"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "m n : ℤ\n⊢ (m ^ 2 - n ^ 2) ^ 2 + (2 * m * n) ^ 2 = (m ^ 2 + n ^ 2) ^ 2"
+      }
+    },
+    {
+      "id": "parallelogram",
+      "name": "The parallelogram law",
+      "topic": "Coordinate geometry",
+      "method": "Polynomial identity",
+      "rows": [
+        {
+          "source": "The squared diagonals of a parallelogram sum to twice the sum of the squared lengths of two adjacent sides.",
+          "title": "Write the diagonals in coordinates",
+          "note": "For side vectors (a,b) and (c,d), the diagonals have coordinates given by their sum and difference.",
+          "code": [
+            "theorem parallelogram (a b c d : ℝ) :",
+            "    (a+c)^2+(b+d)^2+((a-c)^2+(b-d)^2)=2*((a^2+b^2)+(c^2+d^2)) := by"
+          ]
+        },
+        {
+          "source": "In each coordinate, adding the squares of the sum and difference cancels the cross terms.",
+          "title": "Prove a one-coordinate identity",
+          "note": "The auxiliary identity can be used for either coordinate.",
+          "code": [
+            "  have coordinate (u v : ℝ) : (u+v)^2+(u-v)^2=2*(u^2+v^2) := by ring"
+          ]
+        },
+        {
+          "source": "Add the coordinate identities to recover the squared lengths.",
+          "title": "Add the two identities",
+          "note": "linarith rearranges the terms using the two established equations.",
+          "code": [
+            "  linarith [coordinate a c, coordinate b d]"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "a b c d : ℝ\n⊢ (a + c) ^ 2 + (b + d) ^ 2 + ((a - c) ^ 2 + (b - d) ^ 2) = 2 * (a ^ 2 + b ^ 2 + (c ^ 2 + d ^ 2))",
+        "2": "a b c d : ℝ\ncoordinate : ∀ (u v : ℝ), (u + v) ^ 2 + (u - v) ^ 2 = 2 * (u ^ 2 + v ^ 2)\n⊢ (a + c) ^ 2 + (b + d) ^ 2 + ((a - c) ^ 2 + (b - d) ^ 2) = 2 * (a ^ 2 + b ^ 2 + (c ^ 2 + d ^ 2))"
+      }
+    },
+    {
+      "id": "thales",
+      "name": "Thales’ theorem on a diameter",
+      "topic": "Coordinate geometry",
+      "method": "Orthogonality",
+      "rows": [
+        {
+          "source": "Let (x,y) lie on the circle of radius r centered at the origin. The vectors to the diameter endpoints (−r,0) and (r,0) have dot product zero.",
+          "title": "Express a right angle algebraically",
+          "note": "At a point distinct from the endpoints the two nonzero vectors are therefore perpendicular.",
+          "code": [
+            "theorem thales (r x y : ℝ) (circle : x^2+y^2=r^2) : (-r-x)*(r-x)+(-y)*(-y)=0 := by"
+          ]
+        },
+        {
+          "source": "Multiply the components and add. The mixed terms cancel, leaving x²+y²−r².",
+          "title": "Expand the dot product",
+          "note": "ring identifies the expression with the circle equation minus its right-hand side.",
+          "code": [
+            "  calc",
+            "    (-r-x)*(r-x)+(-y)*(-y)=x^2+y^2-r^2 := by ring",
+            "    _=0 := by rw [circle]; ring"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "r x y : ℝ\ncircle : x ^ 2 + y ^ 2 = r ^ 2\n⊢ (-r - x) * (r - x) + -y * -y = 0"
+      }
+    },
+    {
+      "id": "rational-circle",
+      "name": "Rational parametrization of the circle",
+      "topic": "Coordinate geometry",
+      "method": "Construction",
+      "rows": [
+        {
+          "source": "Every rational t gives a point on the unit circle with coordinates (1−t²)/(1+t²) and 2t/(1+t²).",
+          "title": "Construct rational coordinates",
+          "note": "The theorem checks the defining circle equation for this pair.",
+          "code": [
+            "theorem rational_circle (t : ℚ) : ((1-t^2)/(1+t^2))^2+((2*t)/(1+t^2))^2=1 := by"
+          ]
+        },
+        {
+          "source": "The denominator is positive because t² is nonnegative.",
+          "title": "Justify division",
+          "note": "A nonzero-denominator proof allows field_simp to clear fractions.",
+          "code": [
+            "  have pos : 0 < 1+t^2 := by positivity"
+          ]
+        },
+        {
+          "source": "Clearing denominators leaves (1−t²)²+4t²=(1+t²)². Expanding proves it.",
+          "title": "Clear and normalize",
+          "note": "field_simp uses pos.ne' before ring checks the remaining polynomial.",
+          "code": [
+            "  field_simp [pos.ne']",
+            "  ring"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "t : ℚ\n⊢ ((1 - t ^ 2) / (1 + t ^ 2)) ^ 2 + (2 * t / (1 + t ^ 2)) ^ 2 = 1",
+        "2": "t : ℚ\npos : 0 < 1 + t ^ 2\n⊢ ((1 - t ^ 2) / (1 + t ^ 2)) ^ 2 + (2 * t / (1 + t ^ 2)) ^ 2 = 1"
+      }
+    },
+    {
+      "id": "apollonius",
+      "name": "The median-length formula",
+      "topic": "Coordinate geometry",
+      "method": "Symmetry",
+      "rows": [
+        {
+          "source": "In a triangle with base endpoints (−a,0),(a,0) and third vertex (x,y), the sum of the squared sloping sides is twice the squared median plus twice a².",
+          "title": "Put the base midpoint at the origin",
+          "note": "The squared median length is x²+y². This is Apollonius’ theorem in coordinates.",
+          "code": [
+            "theorem apollonius (a x y : ℝ) :",
+            "    ((x+a)^2+y^2)+((x-a)^2+y^2)=2*(x^2+y^2)+2*a^2 := by"
+          ]
+        },
+        {
+          "source": "The horizontal contributions sum to 2x²+2a² because their mixed terms have opposite signs.",
+          "title": "Use the midpoint symmetry",
+          "note": "The auxiliary equality isolates all dependence on the base.",
+          "code": [
+            "  have h : (x+a)^2+(x-a)^2=2*x^2+2*a^2 := by ring"
+          ]
+        },
+        {
+          "source": "Each squared side also contributes y². Collect the two copies to obtain the formula.",
+          "title": "Restore the vertical terms",
+          "note": "linarith rearranges the auxiliary equality into the goal.",
+          "code": [
+            "  linarith"
+          ]
+        }
+      ],
+      "goals": {
+        "1": "a x y : ℝ\n⊢ (x + a) ^ 2 + y ^ 2 + ((x - a) ^ 2 + y ^ 2) = 2 * (x ^ 2 + y ^ 2) + 2 * a ^ 2",
+        "2": "a x y : ℝ\nh : (x + a) ^ 2 + (x - a) ^ 2 = 2 * x ^ 2 + 2 * a ^ 2\n⊢ (x + a) ^ 2 + y ^ 2 + ((x - a) ^ 2 + y ^ 2) = 2 * (x ^ 2 + y ^ 2) + 2 * a ^ 2"
+      }
+    }
+  ]
+}

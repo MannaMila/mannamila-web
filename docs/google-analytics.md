@@ -4,6 +4,7 @@
 
 | Site | Analytics | Loader every HTML route must include | Since |
 | --- | --- | --- | --- |
+| `lean.mannamila.com` | **GA4** (proof opens, step selections, goal views) | `analytics.js` | 2026-11-30 |
 | `squash.mannamila.com` | **GA4 live** (page views, scrolls, outbound clicks, one custom event) | `analytics.js` | 2026-11-06 |
 | `skald.mannamila.com` | Retired | `retire-analytics.js` | 2026-07-28 |
 | `inspire.mannamila.com` | Retired | `retire-analytics.js` | 2026-07-28 |
@@ -100,3 +101,7 @@ After a Skald or Inspire deployment, confirm the opposite: no request to
 Treat source tests, deployed-file parity, browser network evidence and the Analytics
 Realtime report as distinct evidence. A green source test does not prove that an older
 deployment has been replaced.
+
+## Lean proof notebook
+
+The static reader uses the shared Websites stream and a host-scoped cookie on `lean.mannamila.com`. It records `proof_open` by catalog ID and topic, `proof_step_select` by proof and step number, and `proof_goal_view` when the goal disclosure opens. The production footer explains the measurement. The local editor and static preview hosts do not initialize GA.

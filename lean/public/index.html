@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-edition="static">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Proof notebook</title>
+    <meta
+      name="description"
+      content="Explore 30 classic mathematical proofs with each passage linked to checked Lean 4 code and its proof state."
+    />
+    <script defer src="./analytics.js"></script>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <section class="intro">
+        <div>
+          <h1>Proof notebook</h1>
+          <p data-reader-only>
+            Explore 30 classic proofs. Select a passage to see its Lean code and
+            the goal at that step.
+          </p>
+          <p data-local-only>
+            Write a mathematical proof and follow its translation into Lean.
+          </p>
+        </div>
+        <button id="guide"><b>?</b> Notation guide</button>
+      </section>
+      <details id="catalog-index" data-reader-only hidden>
+        <summary>Browse the proof index</summary>
+        <label
+          >Proof technique
+          <select id="method">
+            <option value="">All techniques</option>
+          </select></label
+        >
+        <div id="proof-index"></div>
+      </details>
+      <div class="lessonbar">
+        <label for="lesson">Proof</label
+        ><select id="lesson"></select
+        ><button data-local-only id="new" title="Start an empty proof">
+          ＋ New proof
+        </button>
+      </div>
+      <p id="proof-meta" hidden></p>
+      <div class="spread">
+        <section class="paper">
+          <div class="panehead">
+            <h2>Mathematical proof</h2>
+            <div data-local-only class="modes" aria-label="Source input">
+              <button id="type" aria-pressed="true">Type</button
+              ><button id="ink" aria-pressed="false">Write</button>
+            </div>
+          </div>
+          <div id="inkbox" hidden>
+            <div class="inktools">
+              <span id="inkstatus">Write one or more lines</span
+              ><button id="undo">Undo stroke</button
+              ><button id="clear">Clear ink</button>
+            </div>
+            <canvas id="pad" aria-label="Handwriting pad"></canvas>
+          </div>
+          <div id="photo" hidden>
+            <img id="preview" alt="Imported proof for comparison" /><button
+              id="closephoto"
+            >
+              Hide image
+            </button>
+          </div>
+          <label id="transcript" hidden for="source">Editable transcript</label>
+          <div class="sheet">
+            <div id="highlight" aria-hidden="true"></div>
+            <div
+              id="passages"
+              data-reader-only
+              aria-label="Mathematical proof"
+            ></div>
+            <textarea
+              readonly
+              data-local-only
+              id="source"
+              aria-label="Mathematical proof"
+              spellcheck="false"
+              maxlength="12000"
+              placeholder="Let x and y be integers.&#10;Show that …"
+            ></textarea>
+          </div>
+          <div class="paperfoot">
+            <button data-local-only id="import">
+              <span aria-hidden="true">▧</span> Import image</button
+            ><input hidden id="file" type="file" accept="image/*" /><span
+              id="count"
+            ></span>
+          </div>
+        </section>
+        <section class="lean">
+          <div class="panehead">
+            <h2>
+              <span class="braces" aria-hidden="true">{ }</span> Lean
+              translation
+            </h2>
+            <button id="copy">Copy code</button>
+          </div>
+          <div id="code" aria-label="Lean translation"></div>
+          <div class="leanfoot">
+            <span id="state" role="status">Draft</span
+            ><button id="details" hidden>Show diagnostic</button
+            ><span class="filetype">Lean 4</span>
+          </div>
+        </section>
+      </div>
+      <aside id="problem" hidden>
+        <div class="problemhead">
+          <strong id="problemtitle"></strong
+          ><button id="jump">Go to passage ↗</button>
+        </div>
+        <p id="problemtext"></p>
+        <pre id="evidence"></pre>
+      </aside>
+      <aside id="reader" hidden>
+        <strong id="readtitle">On-device prose reader</strong>
+        <pre id="reading"></pre>
+        <button hidden id="applyreading">
+          Open interpretation as a draft →
+        </button>
+      </aside>
+      <section class="inspect">
+        <div class="inspecthead">
+          <h2>Step explorer</h2>
+          <div class="stepnav">
+            <button id="back" aria-label="Previous step">←</button
+            ><span id="position"></span
+            ><button id="next" aria-label="Next step">→</button>
+          </div>
+        </div>
+        <div class="explore">
+          <div>
+            <div class="label">Selected passage</div>
+            <blockquote id="passage"></blockquote>
+          </div>
+          <div>
+            <div class="label">Lean explained</div>
+            <h3 id="whytitle"></h3>
+            <p id="why"></p>
+            <details id="goalbox" hidden>
+              <summary>Goal before this step</summary>
+              <pre id="goals"></pre>
+            </details>
+          </div>
+        </div>
+      </section>
+      <p id="notice" role="status"></p>
+      <footer hidden id="release">
+        <a href="./proof-notebook-source.zip" download
+          >↓ Download local edition</a
+        ><span>MIT-licensed source</span>
+      </footer>
+      <details data-reader-only class="privacy">
+        <summary>Website analytics</summary>
+        <p>
+          The published notebook uses Google Analytics to measure visits, which
+          proofs people open, the steps they explore, and when they inspect a
+          goal. Analytics cookies are scoped to lean.mannamila.com. Advertising
+          personalization and Google signals are disabled. The downloadable
+          local edition runs without this tag.
+        </p>
+      </details>
+    </main>
+    <dialog id="dialog">
+      <div class="dialoghead">
+        <h2 id="dialogtitle">Notation guide</h2>
+        <button id="close" aria-label="Close dialog">×</button>
+      </div>
+      <div id="dialogbody"></div>
+    </dialog>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>

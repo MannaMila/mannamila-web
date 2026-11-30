@@ -1,0 +1,65 @@
+[
+  {
+    "source": "Let a and b be even integers.\nShow that a + b is even.\nWrite a = 2r.\nWrite b = 2s.\nChoose r + s as the witness.\nThen a + b = 2(r + s) by substitution.",
+    "code": "theorem notebook_proof\n    (a b : Int)\n    (h₁ : ∃ k, a = 2 * k)\n    (h₂ : ∃ k, b = 2 * k)\n    : ∃ k, a + b = 2 * k := by\n  obtain ⟨r, eq_r⟩ := h₁\n  obtain ⟨s, eq_s⟩ := h₂\n  refine ⟨r + s, ?_⟩\n  have step1 : a + b = 2 * (r + s) := by grind\n  exact step1",
+    "goals": {
+      "2": "a b : Int\nh₁ : ∃ k, a = 2 * k\nh₂ : ∃ k, b = 2 * k\n⊢ ∃ k, a + b = 2 * k",
+      "3": "a b : Int\nh₂ : ∃ k, b = 2 * k\nr : Int\neq_r : a = 2 * r\n⊢ ∃ k, a + b = 2 * k",
+      "4": "a b r : Int\neq_r : a = 2 * r\ns : Int\neq_s : b = 2 * s\n⊢ ∃ k, a + b = 2 * k",
+      "5": "a b r : Int\neq_r : a = 2 * r\ns : Int\neq_s : b = 2 * s\n⊢ a + b = 2 * (r + s)"
+    },
+    "lean": "4.33.1"
+  },
+  {
+    "source": "Let n be an odd integer.\nShow that n² is odd.\nWrite n = 2k + 1.\nChoose 2k² + 2k as the witness.\nThus n² = 2(2k² + 2k) + 1 by algebra.",
+    "code": "theorem notebook_proof\n    (n : Int)\n    (h₁ : ∃ k, n = 2 * k + 1)\n    : ∃ k, n ^ 2 = 2 * k + 1 := by\n  obtain ⟨k, eq_k⟩ := h₁\n  refine ⟨2 * k ^ 2 + 2 * k, ?_⟩\n  have step1 : n ^ 2 = 2 * (2 * k ^ 2 + 2 * k) + 1 := by grind\n  exact step1",
+    "goals": {
+      "2": "n : Int\nh₁ : ∃ k, n = 2 * k + 1\n⊢ ∃ k, n ^ 2 = 2 * k + 1",
+      "3": "n k : Int\neq_k : n = 2 * k + 1\n⊢ ∃ k, n ^ 2 = 2 * k + 1",
+      "4": "n k : Int\neq_k : n = 2 * k + 1\n⊢ n ^ 2 = 2 * (2 * k ^ 2 + 2 * k) + 1"
+    },
+    "lean": "4.33.1"
+  },
+  {
+    "source": "Let P, Q and R be propositions.\nAssume P → Q.\nAssume Q → R.\nAssume P.\nShow that R.\nHence Q by modus ponens.\nThus R by modus ponens.",
+    "code": "theorem notebook_proof\n    (P Q R : Prop)\n    (h₁ : P → Q)\n    (h₂ : Q → R)\n    (h₃ : P)\n    : R := by\n  have step1 : Q := by solve_by_elim\n  have step2 : R := by solve_by_elim\n  exact step2",
+    "goals": {
+      "5": "P Q R : Prop\nh₁ : P → Q\nh₂ : Q → R\nh₃ : P\n⊢ R",
+      "6": "P Q R : Prop\nh₁ : P → Q\nh₂ : Q → R\nh₃ : P\nstep1 : Q\n⊢ R"
+    },
+    "lean": "4.33.1"
+  },
+  {
+    "source": "Let x, y and z be integers.\nSuppose x < y.\nSuppose y ≤ z.\nShow that x < z.\nTherefore x < z by transitivity.",
+    "code": "theorem notebook_proof\n    (x y z : Int)\n    (h₁ : x < y)\n    (h₂ : y ≤ z)\n    : x < z := by\n  have step1 : x < z := by omega\n  exact step1",
+    "goals": {
+      "4": "x y z : Int\nh₁ : x < y\nh₂ : y ≤ z\n⊢ x < z"
+    },
+    "lean": "4.33.1"
+  },
+  {
+    "source": "Let x and y be natural numbers.\nProve x + y + 1 = y + x + 1.\nThus x + y + 1 = y + x + 1 by algebra.",
+    "code": "theorem notebook_proof\n    (x y : Nat)\n    : x + y + 1 = y + x + 1 := by\n  have step1 : x + y + 1 = y + x + 1 := by grind\n  exact step1",
+    "goals": {
+      "2": "x y : Nat\n⊢ x + y + 1 = y + x + 1"
+    },
+    "lean": "4.33.1"
+  },
+  {
+    "source": "For every rational number x, there exists y ∈ ℚ such that y = x + 1.\nChoose x + 1 as the witness.\nThus x + 1 = x + 1 by reflexivity.",
+    "code": "theorem notebook_proof\n    : ∀ x : Rat, ∃ y : Rat, y = x + 1 := by\n  intro x\n  refine ⟨x + 1, ?_⟩\n  have step1 : x + 1 = x + 1 := by rfl\n  exact step1",
+    "goals": {
+      "1": "x : Rat\n⊢ ∃ y, y = x + 1",
+      "2": "x : Rat\n⊢ x + 1 = x + 1"
+    },
+    "lean": "4.33.1"
+  },
+  {
+    "source": "For any integers x and y, (x + y)² = x² + 2xy + y².\n\nProof. (x + y)² = (x + y)(x + y) = x² + xy + yx + y² = x² + 2xy + y².",
+    "code": "theorem notebook_proof\n    : ∀ x y : Int, (x + y) ^ 2 = x ^ 2 + 2 * x * y + y ^ 2 := by\n  intro x y\n  have step1 : (x + y) ^ 2 = x ^ 2 + 2 * x * y + y ^ 2 := calc\n    (x + y) ^ 2 = (x + y) * (x + y) := by grind\n    _ = x ^ 2 + x * y + y * x + y ^ 2 := by grind\n    _ = x ^ 2 + 2 * x * y + y ^ 2 := by grind\n  exact step1",
+    "goals": {
+      "1": "x y : Int\n⊢ (x + y) ^ 2 = x ^ 2 + 2 * x * y + y ^ 2"
+    },
+    "lean": "4.33.1"
+  }
+]
