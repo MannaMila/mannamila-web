@@ -12,7 +12,31 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <main class="wrap">
+    <a href="#notebook" id="skip">Skip to notebook</a>
+    <header class="studio-header">
+      <div class="nav-inner wrap">
+        <a class="studio-name" href="https://www.mannamila.com/home"
+          >MannaMila</a
+        >
+        <button
+          id="nav-toggle"
+          aria-expanded="false"
+          aria-controls="studio-nav"
+        >
+          Menu
+        </button>
+        <nav id="studio-nav" aria-label="MannaMila">
+          <a href="https://www.mannamila.com/home">Home</a>
+          <a href="https://lean.mannamila.com/" aria-current="page"
+            >Lean proofs</a
+          >
+          <a href="https://squash.mannamila.com/">Mila Squash</a>
+          <a href="https://skald.mannamila.com/">Skald</a>
+          <a href="https://inspire.mannamila.com/">Mila Inspire</a>
+        </nav>
+      </div>
+    </header>
+    <main id="notebook" tabindex="-1" class="wrap">
       <section class="intro">
         <div>
           <h1>Proof notebook</h1>
@@ -24,8 +48,21 @@
             Write a mathematical proof and follow its translation into Lean.
           </p>
         </div>
-        <button id="guide"><b>?</b> Notation guide</button>
+        <canvas
+          id="construction"
+          width="660"
+          height="360"
+          aria-hidden="true"
+        ></canvas>
       </section>
+      <div class="lessonbar">
+        <label for="lesson">Proof</label
+        ><select id="lesson"></select
+        ><button data-local-only id="new" title="Start an empty proof">
+          ＋ New proof
+        </button>
+        <button id="guide"><b>?</b> Notation guide</button>
+      </div>
       <details id="catalog-index" data-reader-only hidden>
         <summary>Browse the proof index</summary>
         <label
@@ -36,18 +73,24 @@
         >
         <div id="proof-index"></div>
       </details>
-      <div class="lessonbar">
-        <label for="lesson">Proof</label
-        ><select id="lesson"></select
-        ><button data-local-only id="new" title="Start an empty proof">
-          ＋ New proof
+      <p id="proof-meta" hidden></p>
+      <div
+        class="mobile-panes"
+        data-reader-only
+        role="group"
+        aria-label="Displayed proof pane"
+      >
+        <button aria-controls="math-pane" aria-pressed="true" data-pane="proof">
+          Mathematical proof
+        </button>
+        <button aria-controls="lean-pane" aria-pressed="false" data-pane="lean">
+          Lean code
         </button>
       </div>
-      <p id="proof-meta" hidden></p>
-      <div class="spread">
-        <section class="paper">
+      <div class="spread" data-mobile-pane="proof">
+        <section class="paper" id="math-pane">
           <div class="panehead">
-            <h2>Mathematical proof</h2>
+            <h2 id="paper-title">Mathematical proof</h2>
             <div data-local-only class="modes" aria-label="Source input">
               <button id="type" aria-pressed="true">Type</button
               ><button id="ink" aria-pressed="false">Write</button>
@@ -94,7 +137,7 @@
             ></span>
           </div>
         </section>
-        <section class="lean">
+        <section class="lean" id="lean-pane">
           <div class="panehead">
             <h2>
               <span class="braces" aria-hidden="true">{ }</span> Lean
@@ -151,10 +194,12 @@
         </div>
       </section>
       <p id="notice" role="status"></p>
-      <footer hidden id="release">
-        <a href="./proof-notebook-source.zip" download
-          >↓ Download local edition</a
-        ><span>MIT-licensed source</span>
+      <footer id="release">
+        <a
+          href="https://github.com/MannaMila/mannamila-web/tree/main/lean#run-locally"
+          >Local edition on GitHub</a
+        >
+        <span>MIT-licensed source</span>
       </footer>
       <details data-reader-only class="privacy">
         <summary>Website analytics</summary>
@@ -167,7 +212,7 @@
         </p>
       </details>
     </main>
-    <dialog id="dialog">
+    <dialog id="dialog" aria-labelledby="dialogtitle">
       <div class="dialoghead">
         <h2 id="dialogtitle">Notation guide</h2>
         <button id="close" aria-label="Close dialog">×</button>

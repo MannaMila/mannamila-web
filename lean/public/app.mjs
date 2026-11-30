@@ -1,3 +1,4 @@
+import { drawConstruction, explainSetup } from "./notebook.mjs";
 import { setupCollection, proofModel } from "./collection.mjs";
 import { lessons, translate } from "./translate.mjs";
 const $ = (id) => document.getElementById(id);
@@ -21,6 +22,35 @@ let examples = [],
   proposed = "";
 const localEdition = document.documentElement.dataset.edition === "local";
 source.readOnly = !localEdition;
+drawConstruction($("construction"));
+$("skip").onclick = (event) => {
+  event.preventDefault();
+  $("notebook").focus();
+};
+const paneButtons = document.querySelectorAll(".mobile-panes button");
+for (const button of paneButtons) {
+  button.onclick = () => {
+    document.querySelector(".spread").dataset.mobilePane = button.dataset.pane;
+    for (const tab of paneButtons)
+      tab.setAttribute("aria-pressed", String(tab === button));
+  };
+}
+
+const navToggle = $("nav-toggle");
+function toggleNav(open) {
+  navToggle.setAttribute("aria-expanded", String(open));
+}
+navToggle.onclick = () =>
+  toggleNav(navToggle.getAttribute("aria-expanded") !== "true");
+document.querySelector(".studio-header").addEventListener("keydown", (e) => {
+  if (
+    e.key === "Escape" &&
+    navToggle.getAttribute("aria-expanded") === "true"
+  ) {
+    toggleNav(false);
+    navToggle.focus();
+  }
+});
 let classic = null,
   catalog = null;
 function measure(name, extra = {}) {
@@ -112,6 +142,32 @@ $("details").onclick = () => {
   p.textContent = diagnostic;
   showDialog("Lean diagnostic", p);
 };
+function showMobileStep(row) {
+  if (localEdition || !window.matchMedia("(max-width:650px)").matches) return;
+  const body = document.createElement("div");
+  body.className = "step-reading";
+  const passage = document.createElement("blockquote");
+  passage.textContent = row.source;
+  const code = document.createElement("pre");
+  code.textContent = row.code.join("\n");
+  const note = document.createElement("p");
+  note.textContent = row.note;
+  body.append(passage, code, note);
+  if (goals[row.index]) {
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "Goal before this step";
+    const pre = document.createElement("pre");
+    pre.textContent = goals[row.index];
+    details.append(summary, pre);
+    details.ontoggle = () => {
+      if (details.open)
+        measure("proof_goal_view", { step_number: row.index + 1 });
+    };
+    body.append(details);
+  }
+  showDialog(row.title, body);
+}
 function syntax(line, el) {
   if (line.trim().startsWith("--")) {
     const s = document.createElement("span");
@@ -121,12 +177,16 @@ function syntax(line, el) {
     return;
   }
   for (const token of line.split(
-    /(\b(?:theorem|by|obtain|refine|have|exact|Int|Nat|Prop|grind|omega|rfl|assumption|solve_by_elim|\d+)\b|∃|∀)/g,
+    /(\b(?:import|open|scoped|namespace|end|theorem|by|obtain|refine|have|exact|Int|Nat|Prop|grind|omega|rfl|assumption|solve_by_elim|\d+)\b|∃|∀)/g,
   )) {
     if (!token) continue;
     const s = document.createElement("span");
     s.textContent = token;
-    if (/^(theorem|by|obtain|refine|have|exact|∃|∀)$/.test(token))
+    if (
+      /^(import|open|scoped|namespace|end|theorem|by|obtain|refine|have|exact|∃|∀)$/.test(
+        token,
+      )
+    )
       s.className = "kw";
     else if (
       /^(Int|Nat|Prop|grind|omega|rfl|assumption|solve_by_elim)$/.test(token)
@@ -298,6 +358,7 @@ function renderPassages() {
     button.onclick = () => {
       selected = index;
       stepSelected();
+      showMobileStep(row);
     };
     passages.append(source.value.slice(offset, row.start), button);
     offset = row.start + row.source.length;
@@ -326,7 +387,8 @@ function render() {
   code.replaceChildren();
   let n = 0;
   function add(line, r) {
-    const el = document.createElement(r ? "button" : "div");
+    const explanation = !r && classic ? explainSetup(line, classic) : null;
+    const el = document.createElement(r || explanation ? "button" : "div");
     el.className = "codeline";
     const no = document.createElement("span");
     no.className = "ln";
@@ -342,6 +404,22 @@ function render() {
       el.onclick = () => {
         selected = model.rows.indexOf(r);
         stepSelected(true);
+        showMobileStep(r);
+      };
+    }
+    if (explanation) {
+      el.dataset.setup = line;
+      el.setAttribute("aria-haspopup", "dialog");
+      el.setAttribute("aria-label", "Explain " + line);
+      el.title = "Explain " + line;
+      el.onclick = () => {
+        const body = document.createElement("div");
+        for (const text of explanation) {
+          const paragraph = document.createElement("p");
+          paragraph.textContent = text;
+          body.append(paragraph);
+        }
+        showDialog(line, body);
       };
     }
     code.append(el);
@@ -490,6 +568,10 @@ function resetInk() {
 }
 function openDraft(id) {
   active = id;
+  $("paper-title").textContent =
+    classic?.name ??
+    (!localEdition ? lessons[Number(id)]?.name : null) ??
+    "Mathematical proof";
   select.value = id;
   source.value = classic
     ? classic.rows.map((r) => r.source).join("\n\n")
@@ -757,11 +839,3 @@ Promise.all([
   }
   render();
 });
-
-fetch("./proof-notebook-source.zip", { method: "HEAD" })
-  .then((r) => {
-    $("release").hidden = !(
-      r.ok && r.headers.get("content-type")?.includes("zip")
-    );
-  })
-  .catch(() => {});

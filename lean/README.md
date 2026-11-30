@@ -5,9 +5,13 @@ The local edition pairs a live mathematical notebook with a Lean 4 translation. 
 ## Run locally
 
 1. Install [Node.js](https://nodejs.org/en/download) 20 or later and [Lean via elan](https://lean-lang.org/install/). The included `lean-toolchain` pins Lean 4.33.1. The proofs use Lean's standard installation.
-2. Unzip the source, open a terminal in the `proof-notebook` directory and run:
+2. Get the notebook from GitHub and start it:
 
    ```sh
+   git clone --depth 1 --filter=blob:none --sparse https://github.com/MannaMila/mannamila-web.git
+   cd mannamila-web
+   git sparse-checkout set lean
+   cd lean
    lean --version
    npm start
    ```
@@ -24,7 +28,7 @@ On macOS, installing the Xcode Command Line Tools enables building the Apple Vis
 - Try a quantified statement such as `∀ x : ℚ, ∃ q m : ℕ, x = q / m`. The statement is translated immediately and its proof stays open.
 - Select **Write** and use a mouse, stylus or finger. Recognition runs after a brief pen-up pause and the editable transcript feeds the translator. Writing on an untouched lesson starts a new draft. **Import image** or paste a screenshot for a printed page. Compare the transcript with the source, especially signs, subscripts, fractions and superscripts. Image quality and handwriting style affect recognition.
 
-A green live check means the local Lean compiler accepted the displayed formal proof. Read the statement and assumptions alongside the original to check the interpretation. For a failed step, the notebook displays the diagnostic, and for simple arithmetic contexts it asks Lean to evaluate small assignments and show a counterexample when it finds one. Browser storage retains draft text. Images, ink strokes and computed diagnostics are session data.
+A green live check means the local Lean compiler accepted the displayed formal proof. Read the statement and assumptions alongside the original to check the interpretation. For a failed step, the notebook displays the diagnostic, and for simple arithmetic contexts it asks Lean to evaluate small assignments and show a counterexample when it finds one. Draft text is saved in local storage for this browser origin, including after a restart. The local page restricts network requests to its own server. Images, ink strokes and computed diagnostics are session data.
 
 ## Supported mathematics
 
@@ -34,7 +38,7 @@ The instant reader uses a grammar. Unrecognized passages remain visible for corr
 
 ## Host the lightweight edition
 
-Run `python3 scripts/package-source.py` to build the downloadable source archive, then copy the contents of **public/** to a static host. The page shows a download link when the archive is present. Paths are relative, so a subdirectory works. A local static-only preview can be started with:
+Serve the files in **public/** on a static host. The local-edition link points to this GitHub source directory and its setup instructions. Paths are relative, so a subdirectory works. A local static-only preview can be started with:
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1 --directory public

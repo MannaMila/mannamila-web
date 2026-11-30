@@ -1,7 +1,7 @@
 import http from "node:http";
 import { counterexampleQuery } from "./counterexample.mjs";
 import { spawn } from "node:child_process";
-import { access, readFile, mkdir, stat } from "node:fs/promises";
+import { readFile, mkdir, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { translate } from "./public/translate.mjs";
@@ -30,16 +30,7 @@ function run(bin, args, input, timeout = 10000) {
     });
   });
 }
-const localLean = path.join(
-  root,
-  "../.lean-env/elan/toolchains/leanprover--lean4---v4.33.1/bin/lean",
-);
-const lean =
-  process.env.LEAN_BIN ||
-  (await access(localLean).then(
-    () => localLean,
-    () => "lean",
-  ));
+const lean = process.env.LEAN_BIN || "lean";
 const version = await run(lean, ["--version"], "").then(
   (r) => (r.status === 0 ? r.output.match(/version ([^, )]+)/)?.[1] : null),
   () => null,
@@ -105,6 +96,7 @@ const files = {
   "/": "index.html",
   "/app.mjs": "app.mjs",
   "/collection.mjs": "collection.mjs",
+  "/notebook.mjs": "notebook.mjs",
   "/analytics.js": "analytics.js",
   "/style.css": "style.css",
   "/translate.mjs": "translate.mjs",
@@ -135,32 +127,18 @@ const server = http.createServer(async (req, res) => {
       req.headers.origin !== "http://" + req.headers.host
     )
       return json(403, { error: "Local requests only." });
-    if (
-      ["GET", "HEAD"].includes(req.method) &&
-      ["/proof-notebook-source.zip", "/folio-source.zip"].includes(req.url)
-    ) {
-      const archive = path.join(root, "public", "proof-notebook-source.zip");
-      const file = await stat(archive).catch(() => null);
-      if (!file)
-        return json(404, {
-          error: "Build the source bundle with scripts/package-source.py.",
-        });
-      res.writeHead(200, {
-        "Content-Type": "application/zip",
-        "Content-Length": file.size,
-        "Content-Disposition":
-          'attachment; filename="proof-notebook-source.zip"',
-      });
-      return res.end(
-        req.method === "HEAD" ? undefined : await readFile(archive),
-      );
-    }
     if (req.method === "GET" && Object.hasOwn(files, req.url)) {
       const file = files[req.url];
       res.setHeader(
         "Content-Type",
         mime[file.split(".").pop()] + "; charset=utf-8",
       );
+      if (file === "index.html") {
+        res.setHeader(
+          "Content-Security-Policy",
+          "connect-src 'self'; script-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'",
+        );
+      }
       const content = await readFile(path.join(root, "public", file), "utf8");
       return res.end(
         file === "index.html"
