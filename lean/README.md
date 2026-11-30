@@ -1,5 +1,7 @@
 # Proof notebook
 
+The maintained source is in [MannaMila/proof-notebook](https://github.com/MannaMila/proof-notebook).
+
 The local edition pairs a live mathematical notebook with a Lean 4 translation. Typing updates the preview in the browser on every input event. Click a generated line to select its source passage, read the explanation and inspect the goal Lean saw before that step.
 
 ## Run locally
@@ -8,10 +10,8 @@ The local edition pairs a live mathematical notebook with a Lean 4 translation. 
 2. Get the notebook from GitHub and start it:
 
    ```sh
-   git clone --depth 1 --filter=blob:none --sparse https://github.com/MannaMila/mannamila-web.git
-   cd mannamila-web
-   git sparse-checkout set lean
-   cd lean
+   git clone https://github.com/MannaMila/proof-notebook.git
+   cd proof-notebook
    lean --version
    npm start
    ```
@@ -38,7 +38,7 @@ The instant reader uses a grammar. Unrecognized passages remain visible for corr
 
 ## Host the lightweight edition
 
-Serve the files in **public/** on a static host. The local-edition link points to this GitHub source directory and its setup instructions. Paths are relative, so a subdirectory works. A local static-only preview can be started with:
+Serve the files in **public/** on a static host. The local-edition link points to the standalone GitHub repository and its setup instructions. Paths are relative, so a subdirectory works. A local static-only preview can be started with:
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1 --directory public

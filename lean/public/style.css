@@ -143,9 +143,59 @@ summary:focus-visible {
   color: #617267;
 }
 .lessonbar select {
-  font-size: 13px;
+  font-size: 1rem;
   max-width: min(65%, 480px);
   font-weight: 550;
+}
+#lesson optgroup {
+  font:
+    700 1.125rem/1.4 system-ui,
+    sans-serif;
+  color: #193d37;
+}
+#lesson option {
+  font:
+    400 1rem/1.45 system-ui,
+    sans-serif;
+  color: var(--text);
+}
+@supports (appearance: base-select) and selector(::picker(select)) {
+  html[data-edition="static"] #lesson,
+  html[data-edition="static"] #lesson::picker(select) {
+    appearance: base-select;
+  }
+  #lesson::picker(select) {
+    max-width: calc(100vw - 1.5rem);
+    max-height: min(29rem, 60svh);
+    background: #fffef9;
+    border: 1px solid #9cafa5;
+    border-radius: 5px;
+    padding: 0;
+    box-shadow: 0 6px 20px #193d3724;
+  }
+  #lesson legend {
+    width: 100%;
+    padding: 0.55rem 0.8rem;
+    background: #e3eee7;
+    font: inherit;
+    color: inherit;
+  }
+  #lesson option {
+    min-height: 2.5rem;
+    padding: 0.45rem 0.8rem;
+    white-space: normal;
+  }
+  #lesson option:is(:hover, :focus-visible) {
+    background: #d3e7dc;
+  }
+  #lesson option:checked {
+    font-weight: 650;
+  }
+  @media (pointer: coarse) {
+    #lesson option {
+      min-height: 2.75rem;
+    }
+  }
 }
 .lessonbar #new {
   margin-left: auto;
@@ -657,7 +707,7 @@ html[data-edition="local"] [data-reader-only] {
 #catalog-index label {
   display: block;
   margin-top: 14px;
-  font-size: 13px;
+  font-size: 1rem;
 }
 #method {
   padding: 5px;
@@ -671,25 +721,37 @@ html[data-edition="local"] [data-reader-only] {
   gap: 8px 24px;
   padding: 5px 0 12px;
 }
+#proof-index h3 {
+  margin: 1rem 0 0.4rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+  font:
+    700 1.125rem/1.4 system-ui,
+    sans-serif;
+  color: #193d37;
+}
 #proof-index ul {
   list-style: none;
   padding: 0;
   margin: 6px 0;
 }
 #proof-index li {
-  line-height: 1.7;
-  font-size: 14px;
+  line-height: 1.65;
+  font-size: 1rem;
 }
 #proof-index a {
   color: var(--green);
   text-underline-offset: 3px;
 }
-#proof-meta,
 .privacy p {
   color: var(--muted);
   font-size: 13px;
 }
 #proof-meta {
+  color: #25483e;
+  font:
+    600 1rem/1.5 system-ui,
+    sans-serif;
   margin: 0 0 12px;
 }
 .privacy {

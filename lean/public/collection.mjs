@@ -1,4 +1,18 @@
 // A static reader for the excerpts and goal states exported by build-classics.py.
+function categoryGroup(name) {
+  const group = document.createElement("optgroup");
+  group.label = name;
+  if (
+    CSS.supports("appearance", "base-select") &&
+    CSS.supports("selector(::picker(select))")
+  ) {
+    const legend = document.createElement("legend");
+    legend.textContent = name;
+    group.append(legend);
+  }
+  return group;
+}
+
 export function setupCollection(catalog, select, onSelect) {
   const proofs = new Map(catalog.proofs.map((proof) => [proof.id, proof]));
   const topics = Map.groupBy
@@ -12,12 +26,10 @@ export function setupCollection(catalog, select, onSelect) {
   for (const name of [...new Set(catalog.proofs.map((p) => p.method))].sort())
     method.add(new Option(name, name));
   const grid = document.getElementById("proof-index");
-  const basics = document.createElement("optgroup");
-  basics.label = "Getting started";
+  const basics = categoryGroup("Getting started");
   basics.append(...select.options);
   for (const [topic, items] of topics) {
-    const group = document.createElement("optgroup");
-    group.label = topic;
+    const group = categoryGroup(topic);
     const section = document.createElement("section");
     const heading = document.createElement("h3");
     heading.textContent = topic;
