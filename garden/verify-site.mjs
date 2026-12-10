@@ -317,6 +317,9 @@ const videoSeconds = units / timescale;
 assert.ok(Math.abs(videoSeconds - 30) < 0.2, `the cut video must be 30 s long (found ${videoSeconds.toFixed(2)} s)`);
 assert.ok(Math.abs(cues.at(-1).end - videoSeconds) < 0.2, "the last caption must end with the video");
 assert.match(index, /How to scan a spot and find plants\./);
+// This verifier cannot read pixels: it checks the transcript, captions and length, not
+// what the frames show. Words such as "Unlock", "free" or a price inside the picture must
+// be checked by eye (step through the video at 2 frames a second) whenever it is re-cut.
 
 // Landing copy rules (owner 2026-12-10), with no exemptions: the whole page (title,
 // metadata, alt text, aria labels, the transcript and captions), the /get/ page, and the
