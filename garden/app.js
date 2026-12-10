@@ -33,6 +33,16 @@ const normalizeAvailability = (value) => ({
   lastVerifiedAt: typeof value?.lastVerifiedAt === "string" ? value.lastVerifiedAt : null,
 });
 
+// availability.json sits beside app.js, so the page works at the site root and under a
+// preview path such as /mannamila-web/garden/, from both / and /get/.
+const availabilityUrl = new URL("availability.json", document.currentScript?.src || window.location.href);
+
+const FETCH_FAILED_COPY = Object.freeze({
+  status: "Store availability could not be checked just now. Reload the page to try again.",
+  kicker: "iPhone and Android",
+  label: "App availability",
+});
+
 const availabilityCopy = ({ android, ios }) => {
   const onAndroid = android.state === "available";
   const onIos = ios.state === "available";
@@ -40,36 +50,45 @@ const availabilityCopy = ({ android, ios }) => {
     return {
       status: "On the App Store for iPhone and on Google Play for Android.",
       kicker: "On the App Store and Google Play",
+      label: "Get the app",
     };
   }
   if (onIos) {
     return {
       status: "On the App Store for iPhone. The Android version is still in testing.",
       kicker: "On the App Store",
+      label: "Get the app",
     };
   }
   if (onAndroid) {
     return {
       status: "On Google Play for Android. The iPhone version is still in testing.",
       kicker: "On Google Play",
+      label: "Get the app",
     };
   }
   return {
     status: "Mila Garden is in testing on iPhone and Android. It is not in the App Store or Google Play yet.",
     kicker: "In testing on iPhone and Android",
+    label: "App availability",
   };
 };
 
-const applyAvailability = (value) => {
-  const availability = normalizeAvailability(value);
-  const copy = availabilityCopy(availability);
-
+const applyCopy = (copy) => {
   document.querySelectorAll("[data-availability-copy]").forEach((node) => {
     node.textContent = copy.status;
   });
   document.querySelectorAll("[data-availability-kicker]").forEach((node) => {
     node.textContent = copy.kicker;
   });
+  document.querySelectorAll("[data-get-label]").forEach((node) => {
+    node.textContent = copy.label;
+  });
+};
+
+const applyAvailability = (value) => {
+  const availability = normalizeAvailability(value);
+  applyCopy(availabilityCopy(availability));
 
   for (const name of ["android", "ios"]) {
     const platform = availability[name];
@@ -88,13 +107,16 @@ const applyAvailability = (value) => {
 };
 
 const loadAvailability = () =>
-  fetch("/availability.json", { cache: "no-store" })
+  fetch(availabilityUrl, { cache: "no-store" })
     .then((response) => {
       if (!response.ok) throw new Error("Availability configuration was not available.");
       return response.json();
     })
     .then(applyAvailability)
-    .catch(() => applyAvailability(TESTING_AVAILABILITY));
+    .catch(() => {
+      applyAvailability(TESTING_AVAILABILITY);
+      applyCopy(FETCH_FAILED_COPY);
+    });
 
 // Google Analytics events, mirroring Squash's click event: no personal data, only
 // which store and where on the page, and that the how-it-works video was played.

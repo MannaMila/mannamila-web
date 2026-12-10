@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,7 +46,8 @@ try {
   assert.equal(await readFile(join(target, "README.md"), "utf8"), "# garden-web\n");
   await assert.rejects(readFile(join(target, "retire-analytics.js"), "utf8"));
   assert.match(await readFile(join(target, "analytics.js"), "utf8"), /G-E0E4FPDPTB/);
-  assert.match(await readFile(join(target, "get/index.html"), "utf8"), /Get Mila Garden/);
+  assert.match(await readFile(join(target, "get/index.html"), "utf8"), /App availability/);
+  await access(join(target, "media/how-it-works.vtt"));
   await assert.rejects(readFile(join(target, "verify-site.mjs")));
   assert.equal(await readFile(join(target, "CNAME"), "utf8"), "garden.mannamila.com\n");
   assert.equal(await readFile(join(target, ".github/workflows/pages.yml"), "utf8"), "name: Pages\n");

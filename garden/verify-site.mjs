@@ -29,6 +29,7 @@ const requiredFiles = [
   "analytics.js",
   "media/how-it-works.mp4",
   "media/how-it-works-poster.jpg",
+  "media/how-it-works.vtt",
   "assets/favicon-32.png",
   "assets/icon-64.png",
   "assets/icon-192.png",
@@ -93,15 +94,14 @@ for (const file of allFiles) {
 }
 assert.ok(!allFiles.includes("agents/share-id.js"), "the server's id reader must never be in the public tree");
 
-// --- analytics.js is Squash's GA4 loader with only the hostname changed. ---
+// --- analytics.js: Garden's consent-gated GA4 loader. Its behaviour (consent default,
+// the Google tag only after "Allow", GPC/DNT, the /agents guard, URLs without a query) is
+// exercised in scripts/test-analytics-contract.mjs, which this verifier runs below.
 assert.ok(!allFiles.includes("retire-analytics.js"), "a GA4 site ships no retirement script");
-assert.equal(
-  analytics,
-  (await readFile(join(root, "../squash/analytics.js"), "utf8"))
-    .replace("public Mila Squash site only", "public Mila Garden site only")
-    .replaceAll("squash.mannamila.com", "garden.mannamila.com"),
-  "analytics.js must be Squash's loader with the Garden hostname",
-);
+assert.match(analytics, /gtag\("consent", "default"/, "analytics.js must set a consent default");
+assert.match(analytics, /startsWith\("\/agents"\)/, "analytics.js must refuse to run on /agents");
+assert.match(analytics, /Allow analytics cookies/);
+assert.match(analytics, /No thanks/);
 
 // --- availability.json: two store platforms, safe states only. ---
 const availability = JSON.parse(availabilityRaw);
@@ -244,12 +244,14 @@ for (const expected of [
   "Mila Garden",
   "MannaMila LLC",
   "Find out how much sun your garden gets.",
-  "more than 18,000 plants",
+  "more than 18,000",
   "hours of direct sun",
   "hardiness zone",
-  "Weather alerts",
-  "Your garden stays on your phone.",
-  "In testing on iPhone and Android",
+  "Frost and weather alerts.",
+  "Your saved garden is stored on your phone.",
+  "hours of direct sun the spot can get",
+  "data-cookie-choice",
+  "data-get-label",
   "Google Play",
   "App Store",
 ]) {
@@ -284,21 +286,152 @@ for (const attribute of ["controls", "playsinline", 'preload="metadata"', 'width
 }
 assert.doesNotMatch(video, /autoplay|muted|loop/);
 assert.match(index, /<source src="\.\/media\/how-it-works\.mp4" type="video\/mp4">/);
-const transcriptBlock = index.match(/<ol data-transcript>([\s\S]*?)<\/ol>/)?.[1] ?? "";
-assert.equal((transcriptBlock.match(/<li>/g) ?? []).length, 8, "the transcript must carry all eight lines of the video");
-assert.ok(transcriptBlock.includes("Point your phone at the sky from the spot."));
+assert.match(video, /aria-label="[^"]{20,}"/, "the video needs a descriptive accessible name");
+assert.match(video, /aria-describedby="how-transcript"/, "the video must point at the transcript itself");
+assert.match(index, /<track kind="captions" src="\.\/media\/how-it-works\.vtt" srclang="en" label="English">/);
+const transcriptBlock = index.match(/<ol id="how-transcript" data-transcript[^>]*>([\s\S]*?)<\/ol>/)?.[1] ?? "";
+const transcriptLines = [...transcriptBlock.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1].replace(/&#39;|&apos;/g, "'"));
+// One reviewed caption source: the transcript, the captions track and the cut video agree.
+const vtt = await read("media/how-it-works.vtt");
+const cues = [...vtt.matchAll(/(\d\d):(\d\d):(\d\d)\.(\d{3}) --> (\d\d):(\d\d):(\d\d)\.(\d{3})\n([^\n]+)/g)].map((m) => ({
+  start: +m[1] * 3600 + +m[2] * 60 + +m[3] + +m[4] / 1000,
+  end: +m[5] * 3600 + +m[6] * 60 + +m[7] + +m[8] / 1000,
+  text: m[9],
+}));
+assert.deepEqual(transcriptLines, [
+  "Welcome to Mila. Here's how it works.",
+  "Point your phone at the sky from the spot.",
+  "Sweep slowly to paint the sky and measure its sunlight.",
+  "See plants ranked for that light and your climate.",
+  "Mila alerts you when frost, heat, wind or heavy rain could affect your plants.",
+  "Ready? Measure your first spot.",
+], "the transcript must be exactly the six lines left in the cut video");
+assert.deepEqual(cues.map((cue) => cue.text), transcriptLines, "the captions track must match the transcript");
+const mp4 = await readFile(join(root, "media/how-it-works.mp4"));
+const mvhd = mp4.indexOf("mvhd");
+assert.ok(mvhd > 0, "the video must be an MP4 with a movie header");
+const mvhdVersion = mp4[mvhd + 4];
+const timescale = mvhdVersion === 1 ? mp4.readUInt32BE(mvhd + 24) : mp4.readUInt32BE(mvhd + 16);
+const units = mvhdVersion === 1 ? Number(mp4.readBigUInt64BE(mvhd + 28)) : mp4.readUInt32BE(mvhd + 20);
+const videoSeconds = units / timescale;
+assert.ok(Math.abs(videoSeconds - 30) < 0.2, `the cut video must be 30 s long (found ${videoSeconds.toFixed(2)} s)`);
+assert.ok(Math.abs(cues.at(-1).end - videoSeconds) < 0.2, "the last caption must end with the video");
+assert.match(index, /How to scan a spot and find plants\./);
 
-// Landing copy rules (owner 2026-12-10). The transcript quotes the video's burned-in
-// subtitles word for word, so it is checked apart from the page's own copy.
+// Landing copy rules (owner 2026-12-10), with no exemptions: the whole page (title,
+// metadata, alt text, aria labels, the transcript and captions), the /get/ page, and the
+// availability copy app.js renders in every state, including a failed fetch.
 const visible = (html) =>
   html
     .replace(/<head>[\s\S]*?<\/head>/, " ")
     .replace(/<script\b[\s\S]*?<\/script>/g, " ")
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<[^>]+>/g, " ");
-const landingCopy = `${visible(index.replace(/<ol data-transcript>[\s\S]*?<\/ol>/, ""))} ${
-  [...index.matchAll(/\b(?:alt|content|aria-label)="([^"]*)"/g)].map((m) => m[1]).join(" ")
-}`;
+const pageCopy = (html) =>
+  `${html.match(/<title>([^<]*)<\/title>/)?.[1] ?? ""} ${visible(html)} ${
+    [...html.matchAll(/\b(?:alt|content|aria-label|title|label)="([^"]*)"/g)].map((m) => m[1]).join(" ")
+  }`;
+
+// Run app.js against a small fake page for each store state and record what it renders.
+const runApp = async ({ availability, fail = false, gtag = true } = {}) => {
+  const node = (extra = {}) => ({ textContent: "", hidden: true, dataset: {}, removeAttribute(name) { delete this[name]; }, ...extra });
+  const section = (name) => ({ dataset: { section: name } });
+  const links = [];
+  for (const where of ["hero", "get"]) {
+    for (const store of ["ios", "android"]) {
+      links.push(node({ dataset: { storeLink: store }, closest: (sel) => (sel === "[data-section]" ? section(where) : null) }));
+    }
+  }
+  const copies = [node(), node()];
+  const kickers = [node()];
+  const labels = [node(), node()];
+  const groups = [node(), node()];
+  const listeners = {};
+  const videoListeners = [];
+  const video = {
+    addEventListener: (type, handler, options) => videoListeners.push({ type, handler, once: options?.once }),
+  };
+  const document = {
+    currentScript: { src: "https://garden.mannamila.com/mannamila-web/garden/app.js" },
+    querySelectorAll(selector) {
+      if (selector === "[data-availability-copy]") return copies;
+      if (selector === "[data-availability-kicker]") return kickers;
+      if (selector === "[data-get-label]") return labels;
+      if (selector === "[data-store-links]") return groups;
+      const store = selector.match(/^\[data-store-link="(\w+)"\]$/)?.[1];
+      return store ? links.filter((link) => link.dataset.storeLink === store) : [];
+    },
+    querySelector: (selector) => (selector === "[data-how-it-works]" ? video : null),
+    addEventListener: (type, handler) => (listeners[type] = handler),
+  };
+  const fetched = [];
+  const events = [];
+  const window = {
+    location: { href: "https://garden.mannamila.com/mannamila-web/garden/" },
+    scrollY: 0,
+    addEventListener() {},
+    gtag: gtag ? (...args) => events.push(args) : undefined,
+  };
+  const fetch = (url) => {
+    fetched.push(String(url));
+    if (fail) return Promise.reject(new Error("offline"));
+    return Promise.resolve({ ok: true, json: () => Promise.resolve(availability) });
+  };
+  vm.runInNewContext(app, { document, window, fetch, URL, requestAnimationFrame: () => 0 });
+  for (let i = 0; i < 5; i += 1) await new Promise((resolve) => setImmediate(resolve));
+  const play = () => {
+    for (const listener of videoListeners) {
+      if (listener.done) continue;
+      listener.handler();
+      if (listener.once) listener.done = true;
+    }
+  };
+  const click = (link) => listeners.click({ target: { closest: (sel) => (sel === "[data-store-link]" ? link : null) } });
+  return { copies, kickers, labels, links, groups, fetched, events, play, click };
+};
+const ios = "https://apps.apple.com/us/app/mila-garden/id6807175899";
+const android = "https://play.google.com/store/apps/details?id=com.mannamila.milagarden";
+const states = {
+  testing: { android: { state: "testing", storeUrl: null }, ios: { state: "testing", storeUrl: null } },
+  iosOnly: { android: { state: "testing", storeUrl: null }, ios: { state: "available", storeUrl: ios } },
+  androidOnly: { android: { state: "available", storeUrl: android }, ios: { state: "testing", storeUrl: null } },
+  both: { android: { state: "available", storeUrl: android }, ios: { state: "available", storeUrl: ios } },
+  untrusted: { android: { state: "available", storeUrl: "https://example.com/x" }, ios: { state: "available", storeUrl: "http://apps.apple.com/x" } },
+};
+const renderedCopy = [];
+for (const [name, availability] of [...Object.entries(states), ["failed", null]]) {
+  const run = await runApp({ availability, fail: availability === null });
+  assert.equal(run.fetched[0], "https://garden.mannamila.com/mannamila-web/garden/availability.json", "availability.json resolves beside app.js");
+  const text = [...run.copies, ...run.kickers, ...run.labels].map((n) => n.textContent);
+  assert.ok(text.every(Boolean), `${name}: every availability node gets text`);
+  renderedCopy.push(...text);
+  const live = run.links.filter((link) => !link.hidden).map((link) => link.dataset.storeLink);
+  const expectLive = { testing: [], iosOnly: ["ios", "ios"], androidOnly: ["android", "android"], both: ["ios", "android", "ios", "android"], untrusted: [], failed: [] }[name];
+  assert.deepEqual(live, expectLive, `${name}: store buttons shown`);
+  assert.equal(run.labels[0].textContent, live.length ? "Get the app" : "App availability", `${name}: header label`);
+  if (name === "failed") assert.match(run.copies[0].textContent, /could not be checked/, "a failed fetch says so");
+  if (name === "testing") assert.match(run.copies[0].textContent, /in testing/);
+}
+// Events: one per store click with its placement; the first play only; nothing breaks without gtag.
+{
+  const run = await runApp({ availability: states.both });
+  for (const link of run.links) run.click(link);
+  run.play();
+  run.play();
+  assert.deepEqual(JSON.parse(JSON.stringify(run.events)), [
+    ["event", "store_link_click", { store: "ios", link_location: "hero" }],
+    ["event", "store_link_click", { store: "android", link_location: "hero" }],
+    ["event", "store_link_click", { store: "ios", link_location: "get" }],
+    ["event", "store_link_click", { store: "android", link_location: "get" }],
+    ["event", "video_play", { video: "how_it_works" }],
+  ]);
+  const blocked = await runApp({ availability: states.both, gtag: false });
+  blocked.click(blocked.links[0]);
+  blocked.play();
+  assert.equal(blocked.links[0].hidden, false, "availability works with analytics blocked");
+}
+
+const landingCopy = [pageCopy(index), pageCopy(getPage), vtt, ...renderedCopy].join(" ");
 const pricing = /\b(?:free|price[sd]?|pricing|cost|costs|\$\s?\d|USD|purchase[sd]?|buy|unlock(?:s|ed)?|subscription|trial|premium|paid|pay|upgrade|in-app)\b/i;
 assert.doesNotMatch(landingCopy, pricing, "no pricing wording on the landing page");
 const banned = /\b(?:seamless(?:ly)?|effortless(?:ly)?|unlock|elevate[sd]?|empower(?:s|ing)?|journey|powerful|smart|magic(?:al)?|reimagine[sd]?|delve[sd]?|AI)\b|\bnot\s+[^.,;<]{1,40},\s+but\b|It['’]s not just/i;
@@ -325,7 +458,8 @@ assert.match(app, /TESTING_AVAILABILITY/);
 assert.match(app, /normalizePlatform/);
 assert.match(app, /play\.google\.com/);
 assert.match(app, /apps\.apple\.com/);
-assert.match(app, /availability\.json/);
+assert.match(app, /new URL\("availability\.json"/);
+assert.doesNotMatch(app, /fetch\("\/availability\.json"/, "availability.json must not be fetched from the host root");
 assert.match(app, /\.catch\(/);
 assert.match(app, /in testing/);
 assert.match(app, /window\.gtag\("event", "store_link_click"/);
@@ -335,6 +469,14 @@ assert.doesNotMatch(app, /amplitude|fetch\(\s*["']https?:/i, "app.js makes no of
 // --- Privacy, terms, support. ---
 for (const expected of [
   "Mila Garden — Privacy Policy",
+  "<strong>Allow analytics cookies</strong> and <strong>No thanks</strong>",
+  "the site does not load Google's analytics script",
+  "Global Privacy Control or Do Not Track signal,</strong> the site treats it as \"No thanks\"",
+  "mila-garden-analytics-choice",
+  "Two separate counters cover this page.",
+  "those signals apply to this browser script only",
+  "<strong>Testing builds</strong> for invited testers",
+  "We have not yet published a retention period",
   "<strong>Effective date:</strong> December 10, 2026",
   "MannaMila LLC",
   "support@mannamila.com",
@@ -360,6 +502,9 @@ assert.ok(terms.includes("Keep a backup file off your phone"));
 assert.ok(support.includes("back camera facing up"));
 assert.ok(support.includes("Indoors"));
 assert.ok(support.includes("Shake to report a problem"));
+assert.ok(support.includes("<strong>Testing builds</strong>"), "support must describe the tester feedback default");
+assert.doesNotMatch(privacy, /Its only measurement is the single visit/);
+for (const html of [index, getPage, privacy, terms, support]) assert.match(html, /data-cookie-choice>Cookie choice</, "every human page with a footer offers Cookie choice");
 assert.match(support, /mailto:support@mannamila\.com/);
 for (const [name, html] of [["privacy", privacy], ["terms", terms], ["support", support]]) {
   assert.doesNotMatch(html, /TODO|\{\{/, `${name}: no TODO or template markers`);
@@ -371,7 +516,13 @@ for (const key of ["<code>v</code>", "<code>ts</code>", "<code>g</code>", "<code
 }
 assert.doesNotMatch(agents, /About visits to this page/, "owner 2026-12-10: no visits section on the assistant page; the privacy policy carries it");
 assert.match(await read("privacy/index.html"), /counted once a day by our server/, "privacy policy must describe the server-side count of /agents requests");
-assert.match(agents, /<script src="\.\/link-id\.js" defer><\/script>\s*<script src="\.\/track\.js" defer><\/script>/);
+// Root-absolute so /agents?id=… (the app's slashless link) and /agents/?id=… load the same files.
+assert.match(agents, /<script src="\/agents\/link-id\.js" defer><\/script>\s*<script src="\/agents\/track\.js" defer><\/script>/);
+assert.match(agents, /<meta name="referrer" content="no-referrer">/, "the assistant page must not pass its id-bearing URL on");
+for (const [tag] of agents.matchAll(/<a\b[^>]*href="(?!#)[^"]*"[^>]*>/g)) {
+  assert.match(tag, /rel="noreferrer"/, `every outgoing link on the assistant page needs rel="noreferrer": ${tag}`);
+}
+assert.doesNotMatch(agents, /href="\.\.?\//, "assistant page links must be root-absolute for the slashless URL");
 assert.match(agentsMd, /^# Reading a garden shared from Mila Garden/);
 assert.doesNotMatch(agentsMd, /<[a-z]/i, "index.md must be plain text");
 

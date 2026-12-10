@@ -189,10 +189,17 @@ pre {
 }
 
 a:focus-visible,
+button:focus-visible,
 summary:focus-visible,
 video:focus-visible {
   outline: 3px solid var(--clay);
   outline-offset: 4px;
+}
+
+/* On the green band the terracotta outline is too faint (about 1.7:1); use cream. */
+.final-cta a:focus-visible,
+.final-cta button:focus-visible {
+  outline-color: var(--band-ink);
 }
 
 /* Header */
@@ -665,8 +672,64 @@ video:focus-visible {
   text-decoration: none;
 }
 
-.site-footer a:focus-visible {
+.site-footer a:focus-visible,
+.site-footer button:focus-visible {
   outline-color: #eba987;
+}
+
+.footer-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--footer-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.doc-links .footer-button {
+  color: var(--leaf);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Cookie choice: one plain line at the end of the page, no modal and no overlay. */
+.cookie-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+.cookie-line[hidden] {
+  display: none;
+}
+
+.cookie-line p {
+  margin: 0;
+}
+
+.cookie-button {
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 1px solid var(--leaf);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--leaf);
+  font: 600 0.95rem/1 var(--sans);
+  cursor: pointer;
+}
+
+.cookie-button:first-of-type {
+  background: var(--leaf);
+  color: var(--paper);
 }
 
 /* Document pages (privacy, terms, support, agents, get, 404) */
@@ -783,12 +846,27 @@ th {
 }
 
 @media (max-width: 1080px) {
-  .site-nav {
-    display: none;
-  }
-
+  /* Keep the section links: a second, scrollable row under the brand. */
   .header-inner {
     grid-template-columns: auto 1fr auto;
+    row-gap: 0;
+  }
+
+  .site-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+    gap: 22px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+
+  .site-nav a {
+    flex: none;
+  }
+  html {
+    scroll-padding-top: 124px;
   }
 }
 
