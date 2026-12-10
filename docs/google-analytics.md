@@ -8,6 +8,7 @@
 | `squash.mannamila.com` | **GA4 live** (page views, scrolls, outbound clicks, one custom event) | `analytics.js` | 2026-11-06 |
 | `skald.mannamila.com` | Retired | `retire-analytics.js` | 2026-07-28 |
 | `inspire.mannamila.com` | Retired | `retire-analytics.js` | 2026-07-28 |
+| `garden.mannamila.com` | Retired, plus one first-party Amplitude visit event on `/agents/` | `retire-analytics.js` (`404.html` loads it root-relative) | 2026-12-10 |
 
 `scripts/test-analytics-contract.mjs` enforces one mode per site and discovers routes
 from the source trees, so a new HTML route fails verification unless it follows its
@@ -67,6 +68,35 @@ observable `_ga` and `_ga_*` cookie at `Path=/` as a host cookie and with
 nothing on localhost or the preview host. Browser JavaScript cannot remove HttpOnly
 cookies or cookies on another registrable domain, so the routine is best effort.
 
+## Mila Garden: retirement plus one visit event on `/agents`
+
+The Mila Garden source follows the retirement contract on every route. Its one
+addition:
+
+The Mila Garden app's "Share with my AI assistant" text links to
+`https://garden.mannamila.com/agents?id=<id>`. The app already sends an
+`assistant_share` usage event whose `share_id` is the id's random part, so a
+visit to the page is the only way to learn whether shared gardens are opened.
+`garden/agents/track.js` therefore sends one `assistant_link_opened` event to
+Amplitude's HTTP V2 API (`https://api2.amplitude.com/2/httpapi`) when the page
+opens in a browser with a structurally valid id:
+
+- `device_id` is `link-` plus the id's random part, and `insert_id` is that
+  random part plus the UTC date, so same-day reloads are counted once;
+- properties are `share_id`, `id_version`, `has_id`, `referrer_host` (host
+  only, or `none`) and `page`;
+- it uses `fetch` with `keepalive` and `credentials: "omit"`; no SDK, no
+  cookies, no `localStorage` or other storage;
+- it sends nothing without an id, with a malformed id, under Do Not Track or
+  Global Privacy Control, or while `garden/site-config.json` holds the
+  placeholder key (and `garden/verify-site.mjs` fails on the placeholder).
+
+Assistants that fetch the page as text run no script and are not counted. The
+page and the privacy policy say so. This is not Google Analytics, and
+`scripts/test-analytics-contract.mjs` allows it only for that file, loaded only
+by `garden/agents/index.html`; every other route and script on every site must
+not contact Amplitude.
+
 ## Verification
 
 Source and promotion tests:
@@ -76,9 +106,11 @@ node scripts/test-analytics-contract.mjs
 node squash/verify-site.mjs
 node skald/verify-site.mjs
 node inspire/verify-site.mjs
+node garden/verify-site.mjs
 node scripts/test-promote-squash.mjs
 node scripts/test-promote-skald.mjs
 node scripts/test-promote-inspire.mjs
+node scripts/test-promote-garden.mjs
 ```
 
 After a Squash deployment, in a clean browser profile:
@@ -94,9 +126,11 @@ After a Squash deployment, in a clean browser profile:
    collection is declared live. Initial processing can lag even when the request is
    correct.
 
-After a Skald or Inspire deployment, confirm the opposite: no request to
+After a Skald, Inspire or Garden deployment, confirm the opposite: no request to
 `googletagmanager.com` or `google-analytics.com`, `analytics.js` returns 404, and no
-`_ga*` cookie remains after loading a route.
+`_ga*` cookie remains after loading a route. On Garden, opening
+`/agents/?id=<a real share id>` shows exactly one POST to
+`api2.amplitude.com/2/httpapi` and no request on any other route.
 
 Treat source tests, deployed-file parity, browser network evidence and the Analytics
 Realtime report as distinct evidence. A green source test does not prove that an older
