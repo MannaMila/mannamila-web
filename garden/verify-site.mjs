@@ -279,7 +279,8 @@ for (const [name, html] of [["privacy", privacy], ["terms", terms], ["support", 
 for (const key of ["<code>v</code>", "<code>ts</code>", "<code>g</code>", "<code>s</code>", "<code>u</code>", "<code>xy</code>", "<code>p</code>"]) {
   assert.ok(agents.includes(key), `agents page must document ${key}`);
 }
-assert.match(agents, /records one visit with the link's id and no personal details/);
+assert.doesNotMatch(agents, /About visits to this page/, "owner 2026-12-10: no visits section on the assistant page; the privacy policy carries it");
+assert.match(read("privacy/index.html"), /counted once a day by our server/, "privacy policy must describe the server-side count of /agents requests");
 assert.match(agents, /href="\.\.\/privacy\/#agents-visits"/);
 assert.match(agents, /<script src="\.\/link-id\.js" defer><\/script>\s*<script src="\.\/track\.js" defer><\/script>/);
 assert.match(agentsMd, /^# Reading a garden shared from Mila Garden/);

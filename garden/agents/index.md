@@ -57,7 +57,3 @@ Look at `ts` in the JSON and compare it with today's date. If it is more than tw
 ```json
 {"v":1,"doc":"https://garden.mannamila.com/agents","app":"Mila Garden","av":"0.1.0 (38)","ts":"2026-12-10T00:31:36-05:00","tz":"America/New_York","g":{"z":"7b","ll":[37.5,-77.4],"season":"Apr–Oct"},"a":[{"n":"Backyard","wl":[1500,3150],"up":20}],"s":[{"n":"Raised bed 1","a":"Backyard","h":8.0,"m":[4.1,5.6,7.4,8.8,9.9,10.3,10.1,9.2,7.9,6.2,4.6,3.8],"t":[1.3,"12:45","14:00"],"k":["raised_bed"],"sd":30,"sz":[240,120],"xy":[1100,1400],"p":[["Carrot",12,"daucus-carota"],["Genovese basil",4]]}]}
 ```
-
-## About visits to this page
-
-Opening this link in a web browser records one visit with the link's id and no personal details: no cookies, nothing stored in the browser, and nothing at all when the browser sends Do Not Track or Global Privacy Control. Fetching the page as text records nothing. See the [privacy policy](https://garden.mannamila.com/privacy/#agents-visits).
