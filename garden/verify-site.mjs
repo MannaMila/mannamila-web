@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 
-// Mila Garden — product-site verifier, modelled on inspire/verify-site.mjs.
+// Mila Garden product-site verifier, modelled on inspire/verify-site.mjs.
 // Adds: the Amplitude key placeholder rule (mirrors skald's placeholder Form
-// rule), the /agents visit script contract, the structural link-id test, and a
-// guard that no server-side id logic ever lands in this public tree.
+// rule), the /agents visit script contract, the structural link-id test, a
+// guard that no server-side id logic ever lands in this public tree, the GA4
+// loader on every human route (not /agents/), the landing copy rules (no
+// pricing words, no banned words, no em dashes), the how-it-works video,
+// poster and transcript, and a 600 KB budget for the landing page without the video.
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -20,9 +23,23 @@ const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 const requiredFiles = [
   "index.html",
   "404.html",
+  "get/index.html",
   "styles.css",
   "app.js",
-  "retire-analytics.js",
+  "analytics.js",
+  "media/how-it-works.mp4",
+  "media/how-it-works-poster.jpg",
+  "assets/favicon-32.png",
+  "assets/icon-64.png",
+  "assets/icon-192.png",
+  "assets/apple-touch-icon.png",
+  "assets/app-store-badge.svg",
+  "assets/google-play-badge.png",
+  "assets/og.jpg",
+  "fonts/lora.woff",
+  "fonts/source-sans-3.woff",
+  "fonts/Lora-OFL.txt",
+  "fonts/SourceSans3-OFL.txt",
   "availability.json",
   "site-config.json",
   "privacy/index.html",
@@ -47,13 +64,14 @@ const walk = async (dir) => {
 };
 const allFiles = (await walk(root)).map((file) => toPosix(relative(root, file))).sort();
 
-const [index, notFound, styles, app, retire, privacy, terms, support, agents, agentsMd, track, linkId, availabilityRaw, configRaw] =
+const getPage = await read("get/index.html");
+const [index, notFound, styles, app, analytics, privacy, terms, support, agents, agentsMd, track, linkId, availabilityRaw, configRaw] =
   await Promise.all([
     read("index.html"),
     read("404.html"),
     read("styles.css"),
     read("app.js"),
-    read("retire-analytics.js"),
+    read("analytics.js"),
     read("privacy/index.html"),
     read("terms/index.html"),
     read("support/index.html"),
@@ -67,25 +85,36 @@ const [index, notFound, styles, app, retire, privacy, terms, support, agents, ag
 
 // --- The public tree holds no server-side id logic (owner rule 2026-12-10). ---
 const serverOnly = /hmac|decrypt|masterKey|decodeStats|tag\|/i;
+const binary = /\.(?:png|jpg|webp|woff|mp4|svg)$/;
 for (const file of allFiles) {
-  if (file === "verify-site.mjs") continue;
+  if (file === "verify-site.mjs" || binary.test(file)) continue;
   const text = await read(file);
   assert.doesNotMatch(text, serverOnly, `${file} must not contain server-side id logic (${serverOnly})`);
 }
 assert.ok(!allFiles.includes("agents/share-id.js"), "the server's id reader must never be in the public tree");
 
-// --- retire-analytics.js is byte-identical to the shared pattern. ---
-assert.equal(retire, await readFile(join(root, "../inspire/retire-analytics.js"), "utf8"), "retire-analytics.js must match the shared copy");
+// --- analytics.js is Squash's GA4 loader with only the hostname changed. ---
+assert.ok(!allFiles.includes("retire-analytics.js"), "a GA4 site ships no retirement script");
+assert.equal(
+  analytics,
+  (await readFile(join(root, "../squash/analytics.js"), "utf8"))
+    .replace("public Mila Squash site only", "public Mila Garden site only")
+    .replaceAll("squash.mannamila.com", "garden.mannamila.com"),
+  "analytics.js must be Squash's loader with the Garden hostname",
+);
 
 // --- availability.json: two store platforms, safe states only. ---
 const availability = JSON.parse(availabilityRaw);
 const storeUrlRules = {
-  play: /^https:\/\/play\.google\.com\/store\/apps\//,
-  appstore: /^https:\/\/apps\.apple\.com\//,
+  android: /^https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.mannamila\.milagarden$/,
+  ios: /^https:\/\/apps\.apple\.com\/(?:[a-z]{2}\/)?app\/(?:[a-z0-9-]+\/)?id\d+$/,
 };
-for (const platform of ["play", "appstore"]) {
+for (const platform of ["android", "ios"]) {
   assert.equal(typeof availability[platform], "object", `${platform} availability is required`);
-  assert.ok(["review", "available"].includes(availability[platform].state), `${platform} state must be review or available`);
+  assert.ok(["testing", "available"].includes(availability[platform].state), `${platform} state must be testing or available`);
+  if (availability[platform].state === "testing") {
+    assert.equal(availability[platform].storeUrl, null, `${platform}: no store URL while in testing`);
+  }
   if (availability[platform].state === "available") {
     assert.match(availability[platform].storeUrl ?? "", storeUrlRules[platform], `${platform} needs a trusted store URL when available`);
   }
@@ -110,12 +139,14 @@ if (!process.env.GARDEN_ALLOW_PLACEHOLDER_KEY) {
 
 // --- Route-level contracts shared by every HTML page. ---
 const routes = [
-  { name: "index.html", html: index, canonical: "https://garden.mannamila.com/", loader: "./retire-analytics.js" },
-  { name: "privacy/index.html", html: privacy, canonical: "https://garden.mannamila.com/privacy/", loader: "../retire-analytics.js" },
-  { name: "terms/index.html", html: terms, canonical: "https://garden.mannamila.com/terms/", loader: "../retire-analytics.js" },
-  { name: "support/index.html", html: support, canonical: "https://garden.mannamila.com/support/", loader: "../retire-analytics.js" },
-  { name: "agents/index.html", html: agents, canonical: "https://garden.mannamila.com/agents/", loader: "../retire-analytics.js" },
-  { name: "404.html", html: notFound, canonical: null, loader: "/retire-analytics.js" },
+  { name: "index.html", html: index, canonical: "https://garden.mannamila.com/", loader: "./analytics.js" },
+  { name: "get/index.html", html: getPage, canonical: "https://garden.mannamila.com/get/", loader: "../analytics.js", noindex: true },
+  { name: "privacy/index.html", html: privacy, canonical: "https://garden.mannamila.com/privacy/", loader: "../analytics.js" },
+  { name: "terms/index.html", html: terms, canonical: "https://garden.mannamila.com/terms/", loader: "../analytics.js" },
+  { name: "support/index.html", html: support, canonical: "https://garden.mannamila.com/support/", loader: "../analytics.js" },
+  // The assistant page loads no Google Analytics; its only measurement is agents/track.js.
+  { name: "agents/index.html", html: agents, canonical: "https://garden.mannamila.com/agents/", loader: null },
+  { name: "404.html", html: notFound, canonical: null, loader: "/analytics.js", noindex: true },
 ];
 assert.deepEqual(
   allFiles.filter((file) => file.endsWith(".html")),
@@ -134,10 +165,17 @@ for (const route of routes) {
   assert.match(html, /class="skip-link" href="#main-content"/, `${name} needs the skip link`);
   if (route.canonical) {
     assert.match(html, new RegExp(`<link rel="canonical" href="${escape(route.canonical)}">`), `${name} must carry its canonical URL`);
-  } else {
+  }
+  if (route.noindex) {
     assert.match(html, /<meta name="robots" content="noindex">/, `${name} must not be indexed`);
   }
-  assert.match(html, new RegExp(`<script src="${escape(route.loader)}" defer></script>`), `${name} must load the analytics-retirement script`);
+  if (route.loader) {
+    assert.match(html, new RegExp(`<script src="${escape(route.loader)}" defer></script>`), `${name} must load the GA4 loader`);
+    assert.equal([...html.matchAll(/<script\b[^>]*src="[^"]*analytics\.js"/g)].length, 1, `${name} loads analytics.js once`);
+    assert.match(html, /<link rel="icon" href="[^"]*favicon-32\.png"/, `${name} needs the favicon`);
+  } else {
+    assert.doesNotMatch(html, /analytics\.js|googletagmanager|\bgtag\b/, `${name} must load no Google Analytics`);
+  }
 
   // Well-formed enough: balanced structural tags, one h1, closed document.
   for (const tag of ["html", "head", "body", "main", "header", "footer", "nav", "section", "ul", "ol", "table", "div", "p", "a", "h1", "h2", "h3", "li", "figure", "svg", "pre", "code", "strong"]) {
@@ -161,7 +199,7 @@ for (const route of routes) {
     /<iframe\b/i,
     /<embed\b/i,
     /<object\b/i,
-    /<video\b/i,
+    ...(name === "index.html" ? [] : [/<video\b/i]),
     /<audio\b/i,
     /autoplay/i,
     /googletagmanager|google-analytics|\bgtag\b|\bG-[A-Z0-9]{8,}\b/i,
@@ -174,6 +212,8 @@ for (const route of routes) {
     assert.doesNotMatch(html, forbidden, `${name} contains forbidden markup: ${forbidden}`);
   }
   for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) {
+    // The app icon beside the "Mila Garden" link text is decorative.
+    if (/icon-64\.png"[^>]*\balt=""/.test(tag)) continue;
     assert.match(tag, /\balt="[^"]+"/, `${name} image needs meaningful alt text: ${tag}`);
   }
 
@@ -197,31 +237,69 @@ assert.doesNotMatch(agentsMd.split("Share with my AI assistant (ChatGPT, Claude,
 for (const expected of [
   "Mila Garden",
   "MannaMila LLC",
-  "Measure the sun your garden really gets.",
-  "scan the sky",
-  "Plant matches",
-  "Layouts",
-  "Frost and weather alerts",
-  "stay on your phone",
-  "In testing",
+  "Find out how much sun your garden gets.",
+  "more than 18,000 plants",
+  "hours of direct sun",
+  "hardiness zone",
+  "Weather alerts",
+  "Your garden stays on your phone.",
+  "In testing on iPhone and Android",
   "Google Play",
   "App Store",
 ]) {
   assert.ok(index.includes(expected), `index.html must include: ${expected}`);
 }
-for (const id of ["measure", "features", "privacy-promise", "stores"]) {
+for (const id of ["sun", "plants", "how-it-works", "weather", "privacy-promise", "faq", "get"]) {
   assert.match(index, new RegExp(`id="${id}"`), `index.html must expose #${id}`);
 }
 assert.match(index, /data-availability-copy/);
 assert.match(index, /data-availability-kicker/);
-assert.match(index, /data-availability-note/);
-assert.match(index, /data-store-link="play"/);
-assert.match(index, /data-store-link="appstore"/);
+for (const store of ["ios", "android"]) {
+  assert.equal(
+    [...index.matchAll(new RegExp(`data-store-link="${store}"`, "g"))].length,
+    2,
+    `index.html needs the ${store} store button in the hero and near the end`,
+  );
+}
+for (const [tag] of index.matchAll(/<a\b[^>]*data-store-link[^>]*>/g)) {
+  assert.doesNotMatch(tag, /\shref=/, "store buttons get their URL only from availability.json");
+}
 for (const route of ["./privacy/", "./terms/", "./support/"]) {
   assert.match(index, new RegExp(`<footer class="site-footer">[\\s\\S]*href="${escape(route)}"[\\s\\S]*</footer>`), `footer must link ${route}`);
 }
-assert.doesNotMatch(index, /mailto:/i, "landing page contact goes through ./support/");
-assert.doesNotMatch(index, /<img\b/i, "no screenshots on the landing page; inline SVG only");
+assert.match(index, /<link rel="apple-touch-icon" href="\.\/assets\/apple-touch-icon\.png">/);
+assert.match(index, /class="brand-mark" src="\.\/assets\/icon-64\.png"/);
+
+// The how-it-works video, its poster and the transcript under it.
+const video = index.match(/<video\b[^>]*>/)?.[0] ?? "";
+assert.ok(video, "the landing page needs the how-it-works video");
+for (const attribute of ["controls", "playsinline", 'preload="metadata"', 'width="432"', 'height="676"', 'poster="./media/how-it-works-poster.jpg"']) {
+  assert.ok(video.includes(attribute), `the video tag needs ${attribute}`);
+}
+assert.doesNotMatch(video, /autoplay|muted|loop/);
+assert.match(index, /<source src="\.\/media\/how-it-works\.mp4" type="video\/mp4">/);
+const transcriptBlock = index.match(/<ol data-transcript>([\s\S]*?)<\/ol>/)?.[1] ?? "";
+assert.equal((transcriptBlock.match(/<li>/g) ?? []).length, 8, "the transcript must carry all eight lines of the video");
+assert.ok(transcriptBlock.includes("Point your phone at the sky from the spot."));
+
+// Landing copy rules (owner 2026-12-10). The transcript quotes the video's burned-in
+// subtitles word for word, so it is checked apart from the page's own copy.
+const visible = (html) =>
+  html
+    .replace(/<head>[\s\S]*?<\/head>/, " ")
+    .replace(/<script\b[\s\S]*?<\/script>/g, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<[^>]+>/g, " ");
+const landingCopy = `${visible(index.replace(/<ol data-transcript>[\s\S]*?<\/ol>/, ""))} ${
+  [...index.matchAll(/\b(?:alt|content|aria-label)="([^"]*)"/g)].map((m) => m[1]).join(" ")
+}`;
+const pricing = /\b(?:free|price[sd]?|pricing|cost|costs|\$\s?\d|USD|purchase[sd]?|buy|unlock(?:s|ed)?|subscription|trial|premium|paid|pay|upgrade|in-app)\b/i;
+assert.doesNotMatch(landingCopy, pricing, "no pricing wording on the landing page");
+const banned = /\b(?:seamless(?:ly)?|effortless(?:ly)?|unlock|elevate[sd]?|empower(?:s|ing)?|journey|powerful|smart|magic(?:al)?|reimagine[sd]?|delve[sd]?|AI)\b|\bnot\s+[^.,;<]{1,40},\s+but\b|It['’]s not just/i;
+assert.doesNotMatch(landingCopy, banned, "banned words or phrasing on the landing page");
+assert.doesNotMatch(landingCopy, /—|&mdash;/, "no em dashes in the landing page's visible copy");
+assert.doesNotMatch(index, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u, "no emoji");
+assert.doesNotMatch(index, /OpenAI|ChatGPT|Claude|Gemini|Anthropic/, "no provider names on the landing page");
 
 // --- Styles. ---
 assert.match(styles, /prefers-color-scheme: dark/);
@@ -229,17 +307,23 @@ assert.match(styles, /:focus-visible/);
 assert.match(styles, /prefers-reduced-motion/);
 assert.match(styles, /@media \(max-width: 560px\)/);
 assert.doesNotMatch(styles, /@import\b/i);
+assert.match(styles, /#fbf7ef/i, "light paper is the app's Cream");
+assert.match(styles, /#2e5e3a/i, "accent is the app's LeafGreen");
+assert.match(styles, /#14120f/i, "dark paper is the app's NightSoil");
+assert.doesNotMatch(styles, /radial-gradient|backdrop-filter|blur\(/i, "no gradient blobs, glow or glass");
 assert.doesNotMatch(styles, /url\(\s*["']?https?:/i, "styles must not fetch external resources");
 assert.doesNotMatch(styles, /@keyframes|animation:/i);
 
 // --- app.js: fail-safe availability loader with trusted store hosts only. ---
-assert.match(app, /REVIEW_AVAILABILITY/);
+assert.match(app, /TESTING_AVAILABILITY/);
 assert.match(app, /normalizePlatform/);
 assert.match(app, /play\.google\.com/);
 assert.match(app, /apps\.apple\.com/);
 assert.match(app, /availability\.json/);
 assert.match(app, /\.catch\(/);
-assert.match(app, /In testing/);
+assert.match(app, /in testing/);
+assert.match(app, /window\.gtag\("event", "store_link_click"/);
+assert.match(app, /window\.gtag\("event", "video_play"/);
 assert.doesNotMatch(app, /amplitude|fetch\(\s*["']https?:/i, "app.js makes no off-site request");
 
 // --- Privacy, terms, support. ---
@@ -354,7 +438,18 @@ for (const file of allFiles) {
   if (file === "verify-site.mjs") continue;
   totalBytes += (await stat(join(root, file))).size;
 }
-assert.ok(totalBytes < 500_000, `total site weight must stay under 500 kB (currently ${totalBytes} bytes)`);
+assert.ok(totalBytes < 3_000_000, `total site weight must stay under 3 MB (currently ${totalBytes} bytes)`);
+
+// The landing page itself, without the video: the HTML, everything it references
+// (stylesheet, scripts, fonts, images, poster) and what app.js fetches.
+const landingAssets = new Set(["index.html", "availability.json"]);
+for (const [, ref] of index.matchAll(/(?:src|href|poster)="\.\/([^"#?]+)"/g)) {
+  if (!ref.endsWith("/") && !ref.endsWith(".mp4")) landingAssets.add(ref);
+}
+for (const [, ref] of styles.matchAll(/url\("\.\/([^"]+)"\)/g)) landingAssets.add(ref);
+let landingBytes = 0;
+for (const file of landingAssets) landingBytes += (await stat(join(root, file))).size;
+assert.ok(landingBytes < 600_000, `the landing page without the video must stay under 600 KB (currently ${landingBytes} bytes)`);
 
 // --- Shared analytics-retirement contract. ---
 const analyticsVerification = spawnSync(process.execPath, [join(root, "../scripts/test-analytics-contract.mjs")], {
@@ -366,4 +461,4 @@ if (analyticsVerification.status !== 0) {
 }
 process.stdout.write(analyticsVerification.stdout);
 
-console.log(`Mila Garden site verification passed (${totalBytes} bytes across the public tree).`);
+console.log(`Mila Garden site verification passed (${totalBytes} bytes across the public tree; landing page ${landingBytes} bytes without the video).`);

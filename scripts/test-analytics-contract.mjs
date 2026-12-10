@@ -2,14 +2,16 @@
 
 // Per-site analytics contract.
 //
-// - "retire" sites (Skald, Inspire, Mila Garden) ship no Google Analytics. Every HTML route loads only
+// - "retire" sites (Skald, Inspire) ship no Google Analytics. Every HTML route loads only
 //   retire-analytics.js, which expires legacy _ga cookies and makes no network request.
-// - "ga4" sites (Mila Squash, since 2026-11-06) load exactly one hostname-gated GA4 loader,
+// - "ga4" sites (Mila Squash since 2026-11-06, Mila Garden since 2026-12-10) load exactly one hostname-gated GA4 loader,
 //   analytics.js, on every HTML route, with Google Signals and ad personalization off and
 //   a host-scoped cookie. Nothing else on the site may initialize analytics or write cookies.
-// - One narrow exception on a retire site: Mila Garden's agents/track.js may send one
-//   first-party visit event to Amplitude's HTTP API (no SDK, no cookies, no storage), and
-//   only garden/agents/index.html may load it. No other file on any site may contact Amplitude.
+// - Per-route exceptions on Mila Garden: agents/index.html (read by chat assistants) loads
+//   no Google Analytics and no retirement script; its only measurement is agents/track.js,
+//   one first-party visit event to Amplitude's HTTP API (no SDK, no cookies, no storage),
+//   and no other page may load that script. No other file on any site may contact Amplitude.
+//   404.html is served at any depth, so it loads analytics.js from the site root.
 
 import assert from "node:assert/strict";
 import { access, readdir, readFile } from "node:fs/promises";
@@ -25,10 +27,13 @@ const allSites = [
   {
     sourcePath: "garden",
     hostname: "garden.mannamila.com",
-    mode: "retire",
+    mode: "ga4",
+    measurementId: "G-E0E4FPDPTB",
     // The single Amplitude visit script and the one page allowed to load it.
     amplitudeVisit: { script: "agents/track.js", page: "agents/index.html" },
-    // A 404 page is served at any depth, so it loads the retirement script from the root.
+    // Routes that load no Google Analytics at all (and no retirement script).
+    noAnalyticsPages: ["agents/index.html"],
+    // A 404 page is served at any depth, so it loads its site loader from the root.
     rootRelativeLoaderPages: ["404.html"],
   },
 ];
@@ -232,7 +237,15 @@ const verifyGa4Site = async (site, root, files) => {
     assert.doesNotMatch(html, forbiddenAnalyticsSource, `${site.sourcePath}/${page} must not inline analytics; use analytics.js`);
     assert.doesNotMatch(html, /document\.cookie\s*=/, `${site.sourcePath}/${page} must not contain inline cookie-writing code`);
     assert.doesNotMatch(html, /retire-analytics\.js/, `${site.sourcePath}/${page} must not load the retirement script`);
-    assert.match(html, loaderTag(pagePath, loaderPath), `${site.sourcePath}/${page} must load analytics.js with defer`);
+    if ((site.noAnalyticsPages ?? []).includes(page)) {
+      assert.doesNotMatch(html, /<script\b[^>]*src=["'][^"']*analytics\.js["']/, `${site.sourcePath}/${page} must load no analytics loader`);
+      continue;
+    }
+    assert.match(
+      html,
+      loaderTag(pagePath, loaderPath, (site.rootRelativeLoaderPages ?? []).includes(page)),
+      `${site.sourcePath}/${page} must load analytics.js with defer`,
+    );
     assert.equal(
       [...html.matchAll(/<script\s+src=["'][^"']*analytics\.js["']/g)].length,
       1,

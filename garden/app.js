@@ -1,133 +1,126 @@
-// Mila Garden — release-aware landing behavior, copied from the inspire site:
-// availability copy, trusted store links, and a header shadow. No analytics,
-// no forms, no scroll-reveal animation.
+// Mila Garden landing behaviour, on the Skald pattern: store availability from
+// availability.json, trusted store hosts only, a header shadow, and two Google
+// Analytics events (store-button clicks and the first play of the video) that
+// fire only when analytics.js has set up gtag on the public hostname.
 
-const REVIEW_AVAILABILITY = Object.freeze({
-  play: { state: "review", storeUrl: null },
-  appstore: { state: "review", storeUrl: null },
+const TESTING_AVAILABILITY = Object.freeze({
+  android: { state: "testing", storeUrl: null },
+  ios: { state: "testing", storeUrl: null },
   lastVerifiedAt: null,
 });
 
 const platformRules = {
-  play: {
-    hostname: "play.google.com",
-    pathPrefix: "/store/apps",
-  },
-  appstore: {
-    hostname: "apps.apple.com",
-    pathPrefix: "/",
-  },
+  android: { hostname: "play.google.com", pathPrefix: "/store/apps/details" },
+  ios: { hostname: "apps.apple.com", pathPrefix: "/" },
 };
 
 const normalizePlatform = (platform, name) => {
-  if (!platform || platform.state !== "available") {
-    return REVIEW_AVAILABILITY[name];
-  }
-
+  if (!platform || platform.state !== "available") return TESTING_AVAILABILITY[name];
   try {
     const url = new URL(platform.storeUrl);
     const rules = platformRules[name];
     const trusted =
-      url.protocol === "https:" &&
-      url.hostname === rules.hostname &&
-      url.pathname.startsWith(rules.pathPrefix);
-
-    return trusted
-      ? { state: "available", storeUrl: url.toString() }
-      : REVIEW_AVAILABILITY[name];
+      url.protocol === "https:" && url.hostname === rules.hostname && url.pathname.startsWith(rules.pathPrefix);
+    return trusted ? { state: "available", storeUrl: url.toString() } : TESTING_AVAILABILITY[name];
   } catch {
-    return REVIEW_AVAILABILITY[name];
+    return TESTING_AVAILABILITY[name];
   }
 };
 
 const normalizeAvailability = (value) => ({
-  play: normalizePlatform(value?.play, "play"),
-  appstore: normalizePlatform(value?.appstore, "appstore"),
+  android: normalizePlatform(value?.android, "android"),
+  ios: normalizePlatform(value?.ios, "ios"),
   lastVerifiedAt: typeof value?.lastVerifiedAt === "string" ? value.lastVerifiedAt : null,
 });
 
-const availabilityCopy = (availability) => {
-  const playAvailable = availability.play.state === "available";
-  const appstoreAvailable = availability.appstore.state === "available";
-
-  if (playAvailable && appstoreAvailable) {
+const availabilityCopy = ({ android, ios }) => {
+  const onAndroid = android.state === "available";
+  const onIos = ios.state === "available";
+  if (onAndroid && onIos) {
     return {
-      status: "Available now on Google Play for Android and on the App Store for iPhone.",
-      kicker: "Available on Google Play and the App Store",
-      note: "Mila Garden is available now for Android phones on Google Play and for iPhone on the App Store.",
+      status: "On the App Store for iPhone and on Google Play for Android.",
+      kicker: "On the App Store and Google Play",
     };
   }
-
-  if (playAvailable) {
+  if (onIos) {
     return {
-      status: "Available now on Google Play for Android. In testing for iPhone.",
-      kicker: "Available on Google Play",
-      note: "Mila Garden is available now for Android phones on Google Play. The iPhone release is still in testing for the App Store.",
+      status: "On the App Store for iPhone. The Android version is still in testing.",
+      kicker: "On the App Store",
     };
   }
-
-  if (appstoreAvailable) {
+  if (onAndroid) {
     return {
-      status: "Available now on the App Store for iPhone. In testing for Android.",
-      kicker: "Available on the App Store",
-      note: "Mila Garden is available now for iPhone on the App Store. The Android release is still in testing for Google Play.",
+      status: "On Google Play for Android. The iPhone version is still in testing.",
+      kicker: "On Google Play",
     };
   }
-
   return {
-    status: "In testing for Android and iPhone. Not yet in the stores.",
-    kicker: "In testing for Google Play and the App Store",
-    note: "Mila Garden is with a small group of testers on Android and iPhone. This page will link to Google Play and the App Store when the app opens there.",
+    status: "Mila Garden is in testing on iPhone and Android. It is not in the App Store or Google Play yet.",
+    kicker: "In testing on iPhone and Android",
   };
 };
 
 const applyAvailability = (value) => {
   const availability = normalizeAvailability(value);
   const copy = availabilityCopy(availability);
-  const status = document.querySelector("[data-availability-copy]");
-  const kicker = document.querySelector("[data-availability-kicker]");
-  const note = document.querySelector("[data-availability-note]");
-  const storeLinks = document.querySelector("[data-store-links]");
-  const playLink = document.querySelector('[data-store-link="play"]');
-  const appstoreLink = document.querySelector('[data-store-link="appstore"]');
 
-  if (status) status.textContent = copy.status;
-  if (kicker) kicker.textContent = copy.kicker;
-  if (note) note.textContent = copy.note;
+  document.querySelectorAll("[data-availability-copy]").forEach((node) => {
+    node.textContent = copy.status;
+  });
+  document.querySelectorAll("[data-availability-kicker]").forEach((node) => {
+    node.textContent = copy.kicker;
+  });
 
-  const playAvailable = availability.play.state === "available";
-  const appstoreAvailable = availability.appstore.state === "available";
-
-  if (playLink) {
-    playLink.hidden = !playAvailable;
-    if (playAvailable) playLink.href = availability.play.storeUrl;
+  for (const name of ["android", "ios"]) {
+    const platform = availability[name];
+    document.querySelectorAll(`[data-store-link="${name}"]`).forEach((link) => {
+      const live = platform.state === "available";
+      link.hidden = !live;
+      if (live) link.href = platform.storeUrl;
+      else link.removeAttribute("href");
+    });
   }
 
-  if (appstoreLink) {
-    appstoreLink.hidden = !appstoreAvailable;
-    if (appstoreAvailable) appstoreLink.href = availability.appstore.storeUrl;
-  }
-
-  if (storeLinks) {
-    storeLinks.hidden = !(playAvailable || appstoreAvailable);
-  }
+  const anyLive = availability.android.state === "available" || availability.ios.state === "available";
+  document.querySelectorAll("[data-store-links]").forEach((group) => {
+    group.hidden = !anyLive;
+  });
 };
 
 const loadAvailability = () =>
-  fetch("./availability.json", { cache: "no-store" })
+  fetch("/availability.json", { cache: "no-store" })
     .then((response) => {
       if (!response.ok) throw new Error("Availability configuration was not available.");
       return response.json();
     })
     .then(applyAvailability)
-    .catch(() => applyAvailability(REVIEW_AVAILABILITY));
+    .catch(() => applyAvailability(TESTING_AVAILABILITY));
+
+// Google Analytics events, mirroring Squash's click event: no personal data, only
+// which store and where on the page, and that the how-it-works video was played.
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.("[data-store-link]");
+  if (!link || typeof window.gtag !== "function") return;
+  window.gtag("event", "store_link_click", {
+    store: link.dataset.storeLink,
+    link_location: link.closest("[data-section]")?.dataset.section ?? "page",
+  });
+});
+
+const video = document.querySelector("[data-how-it-works]");
+if (video) {
+  video.addEventListener(
+    "play",
+    () => {
+      if (typeof window.gtag !== "function") return;
+      window.gtag("event", "video_play", { video: "how_it_works" });
+    },
+    { once: true },
+  );
+}
 
 const header = document.querySelector("[data-header]");
-
-const updateHeader = () => {
-  header?.classList.toggle("is-scrolled", window.scrollY > 12);
-};
-
+const updateHeader = () => header?.classList.toggle("is-scrolled", window.scrollY > 12);
 let scrollFrame;
 window.addEventListener(
   "scroll",

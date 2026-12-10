@@ -3,18 +3,21 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f3f1e7" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#131a15" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fbf7ef" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)">
     <meta name="color-scheme" content="light dark">
     <meta name="description" content="Privacy policy for Mila Garden, a garden app for Android and iPhone by MannaMila LLC: what stays on your phone, what leaves it, and your choices.">
     <link rel="canonical" href="https://garden.mannamila.com/privacy/">
     <title>Mila Garden — Privacy Policy | MannaMila LLC</title>
-    <script src="../retire-analytics.js" defer></script>
+    <script src="../analytics.js" defer></script>
+    <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
     <link rel="stylesheet" href="../styles.css">
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <main id="main-content" class="doc">
+      <a class="doc-brand" href="../"><img src="../assets/icon-64.png" width="28" height="28" alt=""><span>Mila Garden</span></a>
       <p class="eyebrow">MannaMila LLC</p>
       <h1>Mila Garden — Privacy Policy</h1>
       <p class="meta"><strong>Effective date:</strong> December 10, 2026<br>
@@ -77,8 +80,10 @@
       <p>When the assistant page at <a href="../agents/">garden.mannamila.com/agents</a> is opened in a web browser with a share's <code>id</code>, a small script on the page records one visit with Amplitude. The visit carries the id's random part and version, the date, and the name of the website that linked to the page (only its host name, or "none"). It sets no cookies and stores nothing in the browser. Reloading the page on the same day is not counted again. Nothing is recorded when the page is opened without an id, when the id is malformed, or when the browser sends a Do Not Track or Global Privacy Control signal. As with any web request, Amplitude sees the browser's network IP address for that visit.</p>
       <p>Separately, each request for that page with an <code>id</code>, whether from a browser or from an assistant fetching the page as text, is counted once a day by our server before the page is returned. That count carries the id's random part, whether the id is valid and how old it is, the general figures the id itself holds (phone platform, app build, and how many spots, layouts and plants were shared), the kind of program that asked (a browser or a named assistant service, never the full browser description), the linking website's host name, and the country the request came from. The requester's IP address is not recorded or passed on.</p>
 
-      <h3>This website</h3>
-      <p>garden.mannamila.com is a static website. Apart from the visit described above, it loads no analytics, advertising or third-party scripts or fonts. Each page runs a small script that removes old Google Analytics cookies from earlier versions of MannaMila sites; it sends nothing.</p>
+      <h3 id="website">This website and Google Analytics</h3>
+      <p>The site at garden.mannamila.com uses <strong>Google Analytics 4</strong> to count page views and to see which parts of the site people read, how often the store buttons are clicked and how often the how-it-works video is played. The measurement runs only on the public hostname, not on previews. It sets first-party cookies scoped to this site, and Google processes the data on our behalf under Google's <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>. We have turned off Google Signals and advertising personalization, we do not link Analytics to any advertising account, and we do not place names, email addresses or other personal data in page URLs or events. Google Analytics 4 does not store IP addresses.</p>
+      <p>To opt out, use a browser setting or extension that blocks Google Analytics, such as Google's <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noreferrer">Analytics opt-out add-on</a>, or block cookies for this site. The site works the same either way.</p>
+      <p>The assistant page at <a href="../agents/">garden.mannamila.com/agents</a> does not use Google Analytics. Its only measurement is the single visit described above. The site loads its fonts from this site, not from a font service.</p>
 
       <h3>Garden walk (testers only)</h3>
       <p>The app has a garden walk feature that is available only to invited testers and is not part of the public release. A tester who records a narrated walk chooses whether to send it for analysis. If they do, the recording is uploaded to MannaMila's server, which transcribes the narration on the server and asks an outside processing service for a computer-generated garden proposal using selected still pictures and text from the transcript; the raw video, the audio file and the recording itself are not sent to that service. Location and radio collection are turned off while recording.</p>
@@ -115,7 +120,7 @@
       <h2 id="contact">Contact</h2>
       <p>MannaMila LLC<br>Email: <a href="mailto:support@mannamila.com?subject=Mila%20Garden%20privacy">support@mannamila.com</a></p>
 
-      <nav class="site-footer" aria-label="Related pages">
+      <nav class="doc-links" aria-label="Related pages">
         <a href="../">&larr; Mila Garden</a>
         <a href="../terms/">Terms</a>
         <a href="../support/">Support</a>
