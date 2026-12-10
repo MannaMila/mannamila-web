@@ -12,12 +12,14 @@ Then open `http://127.0.0.1:5173/`.
 
 ## Product-site analytics
 
-The reviewed Skald and Mila Inspire sources do not load Google Analytics. Every
+The reviewed Skald, Mila Inspire and Mila Garden sources do not load Google Analytics. Every
 route on those sites loads a small first-party retirement script that expires
 observable legacy `_ga` and `_ga_*` cookies without making a network request. The
 Mila Squash source re-enabled GA4 on 2026-11-06 through a hostname-gated loader with
 a host-scoped cookie. The main MannaMila Google Site has a separate native Analytics
-setting and is outside these static deployment trees.
+setting and is outside these static deployment trees. The Mila Garden assistant page
+(`/agents`) additionally sends one first-party Amplitude visit event; see the Mila Garden
+site section below.
 
 Verify the complete static-product-site contract with:
 
@@ -149,6 +151,36 @@ node scripts/promote-inspire.mjs --target ../inspire-web --check
 ```
 
 Promotion preserves deployment-only files and records the reviewed source commit and SHA-256 checksums in `.inspire-source.json`. The placeholder intentionally has no forms or interactive product behavior; its only JavaScript expires observable legacy Google Analytics cookies.
+
+## Mila Garden site
+
+The reviewed source for `garden.mannamila.com` lives under `garden/`: the landing page, `privacy/`, `terms/`, `support/`, a `404.html`, and `agents/`, the page the app's "Share with my AI assistant" text links to (`https://garden.mannamila.com/agents?id=<id>`). Verify it before promotion:
+
+```sh
+node garden/verify-site.mjs
+node garden/agents/link-id.test.mjs
+node scripts/test-promote-garden.mjs
+```
+
+The site verifier intentionally fails while `garden/site-config.json` still contains the placeholder Amplitude API key `REPLACE_WITH_AMPLITUDE_KEY`. During local development only, the non-publishable structure can be checked with:
+
+```sh
+GARDEN_ALLOW_PLACEHOLDER_KEY=1 node garden/verify-site.mjs
+```
+
+`garden/agents/track.js` is the only analytics code on any product site: when `/agents` opens in a browser with a structurally valid `id`, it sends one `assistant_link_opened` event to Amplitude's HTTP API (no SDK, no cookies, no storage; nothing under Do Not Track or Global Privacy Control, and nothing while the key is the placeholder). `garden/agents/link-id.js` only checks the id's shape and returns its random part; the rest of the id is checked on the server, and no server logic may live in this public tree (the verifier fails on it).
+
+Store availability is controlled only by `garden/availability.json`, exactly as for Mila Inspire. Both platforms stay in `review` (shown as "In testing") while the app is with tester groups only.
+
+After the Amplitude key is configured and the source commit is reviewed, preview and apply the exact public-tree promotion into a clean `garden-web` checkout:
+
+```sh
+node scripts/promote-garden.mjs --target ../garden-web --dry-run
+node scripts/promote-garden.mjs --target ../garden-web --apply
+node scripts/promote-garden.mjs --target ../garden-web --check
+```
+
+Promotion preserves deployment-only files (`CNAME`, `.nojekyll`, `.github`, `README.md`, and the others Inspire preserves), leaves source-only `*.test.mjs` files out, and records the reviewed source commit and SHA-256 checksums in `.garden-source.json`. It refuses dirty source, the placeholder key (unless `--allow-placeholder-key` is given for an isolated test), unexpected target files, or a CNAME other than `garden.mannamila.com`.
 
 ## Documentation
 

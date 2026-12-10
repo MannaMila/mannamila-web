@@ -11,6 +11,7 @@ This repository owns MannaMila's shared public web source and the GitHub Pages w
 | `MannaMila/skald-web` | `https://skald.mannamila.com/` | `skald.mannamila.com` | Standalone Skald product site at a domain root |
 | `MannaMila/inspire-web` | `https://inspire.mannamila.com/` | `inspire.mannamila.com` | Standalone Mila Inspire placeholder at a domain root |
 | `MannaMila/squash-web` | `https://squash.mannamila.com/` | `squash.mannamila.com` | Standalone Mila Squash product site at a domain root. **Cloudflare-proxied since 2026-11-06** (see below) |
+| `MannaMila/garden-web` | `https://garden.mannamila.com/` | `garden.mannamila.com` | Standalone Mila Garden product site at a domain root (source `garden/`) |
 
 The custom domain belongs to the deployment repository, not automatically to the corresponding directory in this repository. Keep any copy or promotion from a source directory to a standalone Pages repository explicit and reviewable.
 

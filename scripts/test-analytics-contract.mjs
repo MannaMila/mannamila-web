@@ -2,11 +2,14 @@
 
 // Per-site analytics contract.
 //
-// - "retire" sites (Skald, Inspire) ship no Google Analytics. Every HTML route loads only
+// - "retire" sites (Skald, Inspire, Mila Garden) ship no Google Analytics. Every HTML route loads only
 //   retire-analytics.js, which expires legacy _ga cookies and makes no network request.
 // - "ga4" sites (Mila Squash, since 2026-11-06) load exactly one hostname-gated GA4 loader,
 //   analytics.js, on every HTML route, with Google Signals and ad personalization off and
 //   a host-scoped cookie. Nothing else on the site may initialize analytics or write cookies.
+// - One narrow exception on a retire site: Mila Garden's agents/track.js may send one
+//   first-party visit event to Amplitude's HTTP API (no SDK, no cookies, no storage), and
+//   only garden/agents/index.html may load it. No other file on any site may contact Amplitude.
 
 import assert from "node:assert/strict";
 import { access, readdir, readFile } from "node:fs/promises";
@@ -19,11 +22,20 @@ const allSites = [
   { sourcePath: "skald", hostname: "skald.mannamila.com", mode: "retire" },
   { sourcePath: "squash", hostname: "squash.mannamila.com", mode: "ga4", measurementId: "G-E0E4FPDPTB" },
   { sourcePath: "inspire", hostname: "inspire.mannamila.com", mode: "retire" },
+  {
+    sourcePath: "garden",
+    hostname: "garden.mannamila.com",
+    mode: "retire",
+    // The single Amplitude visit script and the one page allowed to load it.
+    amplitudeVisit: { script: "agents/track.js", page: "agents/index.html" },
+    // A 404 page is served at any depth, so it loads the retirement script from the root.
+    rootRelativeLoaderPages: ["404.html"],
+  },
 ];
 const args = process.argv.slice(2);
 assert.ok(
   args.length === 0 || (args.length === 2 && args[0] === "--site"),
-  "usage: test-analytics-contract.mjs [--site skald|squash|inspire]",
+  "usage: test-analytics-contract.mjs [--site skald|squash|inspire|garden]",
 );
 const sites = args.length === 0 ? allSites : allSites.filter((site) => site.sourcePath === args[1]);
 assert.ok(sites.length > 0, "unknown product site");
@@ -36,9 +48,14 @@ const forbiddenOutsideLoader = /\bG-[A-Z0-9]{8,}\b|googletagmanager|google-analy
 const toPosix = (path) => path.split(sep).join("/");
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+// A site's top-level docs/ folder holds review material that promotion never
+// publishes (it is not among any promote script's public roots).
+const unpublishedTopLevel = new Set(["docs"]);
+
 const walkFiles = async (root, current = root) => {
   const files = [];
   for (const entry of await readdir(current, { withFileTypes: true })) {
+    if (current === root && entry.isDirectory() && unpublishedTopLevel.has(entry.name)) continue;
     const absolute = join(current, entry.name);
     if (entry.isDirectory()) files.push(...(await walkFiles(root, absolute)));
     else if (entry.isFile()) files.push(toPosix(relative(root, absolute)));
@@ -46,10 +63,50 @@ const walkFiles = async (root, current = root) => {
   return files.sort();
 };
 
-const loaderTag = (pagePath, loaderPath) => {
+const loaderTag = (pagePath, loaderPath, rootRelative = false) => {
   const reference = toPosix(relative(dirname(pagePath), loaderPath));
-  const htmlReference = reference.includes("/") ? reference : `./${reference}`;
+  const htmlReference = rootRelative
+    ? `/${toPosix(relative(dirname(loaderPath), loaderPath))}`
+    : reference.includes("/") ? reference : `./${reference}`;
   return new RegExp(`<script\\s+src=["']${escapeRegExp(htmlReference)}["']\\s+defer></script>`);
+};
+
+// Every site: no page loads an Amplitude SDK or calls it inline, and no script but the
+// site's declared visit script mentions Amplitude. The visit script itself uses only the
+// HTTP V2 API with keepalive, omits credentials, honours DNT and GPC, refuses the
+// placeholder key, and touches no cookies or storage.
+const verifierFiles = new Set(["verify-site.mjs", "verify-feedback-render.mjs"]);
+const verifyAmplitudeException = async (site, root, files) => {
+  const visit = site.amplitudeVisit ?? null;
+  for (const page of files.filter((file) => file.endsWith(".html"))) {
+    const html = await readFile(join(root, page), "utf8");
+    assert.equal(
+      /<script\b[^>]*src=["'][^"']*track\.js["']/.test(html),
+      visit !== null && page === visit.page,
+      `${site.sourcePath}/${page}: only the declared page may load the visit script`,
+    );
+    assert.doesNotMatch(html, /<script\b[^>]*src=["'][^"']*amplitude/i, `${site.sourcePath}/${page} must not load an Amplitude SDK`);
+    assert.doesNotMatch(html, /api2?\.amplitude\.com|amplitude\.getInstance|amplitude\.init/i, `${site.sourcePath}/${page} must not call Amplitude inline`);
+  }
+  for (const file of files.filter((name) => /\.(?:js|mjs)$/.test(name) && !verifierFiles.has(name))) {
+    const source = await readFile(join(root, file), "utf8");
+    if (visit !== null && file === visit.script) {
+      assert.match(source, /"https:\/\/api2\.amplitude\.com\/2\/httpapi"/, "the visit script uses only the HTTP V2 API");
+      assert.equal([...source.matchAll(/https?:\/\//g)].length, 1, "the visit script contacts exactly one off-site URL");
+      assert.match(source, /keepalive:\s*true/);
+      assert.match(source, /credentials:\s*"omit"/);
+      assert.match(source, /doNotTrack/);
+      assert.match(source, /globalPrivacyControl/);
+      assert.match(source, /REPLACE_WITH_AMPLITUDE_KEY/);
+      assert.doesNotMatch(
+        source,
+        /document\.cookie|localStorage|sessionStorage|indexedDB|sendBeacon|createElement|importScripts|import\s*\(|cdn\.amplitude|@amplitude|amplitude\.(?:init|getInstance|track)/,
+        "the visit script must use no SDK, cookies or browser storage",
+      );
+    } else {
+      assert.doesNotMatch(source, /amplitude/i, `${site.sourcePath}/${file} must not contact Amplitude`);
+    }
+  }
 };
 
 const verifyRetireSite = async (site, root, files) => {
@@ -71,10 +128,12 @@ const verifyRetireSite = async (site, root, files) => {
     assert.doesNotMatch(html, /document\.cookie\s*=/, `${site.sourcePath}/${page} must not contain inline cookie-writing code`);
     assert.match(
       html,
-      loaderTag(pagePath, retirementLoaderPath),
+      loaderTag(pagePath, retirementLoaderPath, (site.rootRelativeLoaderPages ?? []).includes(page)),
       `${site.sourcePath}/${page} must retire legacy GA cookies with retire-analytics.js`,
     );
   }
+
+  await verifyAmplitudeException(site, root, files);
 
   for (const file of javascriptFiles) {
     const source = await readFile(join(root, file), "utf8");
@@ -223,6 +282,7 @@ const verifyGa4Site = async (site, root, files) => {
 for (const site of sites) {
   const root = join(repoRoot, site.sourcePath);
   const files = await walkFiles(root);
+  if (site.mode === "ga4") await verifyAmplitudeException(site, root, files);
   if (site.mode === "retire") await verifyRetireSite(site, root, files);
   else if (site.mode === "ga4") await verifyGa4Site(site, root, files);
   else throw new Error(`unknown analytics mode for ${site.sourcePath}`);
