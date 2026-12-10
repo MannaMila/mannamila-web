@@ -12,11 +12,12 @@ Then open `http://127.0.0.1:5173/`.
 
 ## Product-site analytics
 
-The reviewed Skald, Mila Inspire and Mila Garden sources do not load Google Analytics. Every
+The reviewed Skald and Mila Inspire sources do not load Google Analytics. Every
 route on those sites loads a small first-party retirement script that expires
 observable legacy `_ga` and `_ga_*` cookies without making a network request. The
 Mila Squash source re-enabled GA4 on 2026-11-06 through a hostname-gated loader with
-a host-scoped cookie. The main MannaMila Google Site has a separate native Analytics
+a host-scoped cookie, and Mila Garden uses the same loader since 2026-12-10 on every
+route except `/agents/`. The main MannaMila Google Site has a separate native Analytics
 setting and is outside these static deployment trees. The Mila Garden assistant page
 (`/agents`) additionally sends one first-party Amplitude visit event; see the Mila Garden
 site section below.
@@ -154,7 +155,7 @@ Promotion preserves deployment-only files and records the reviewed source commit
 
 ## Mila Garden site
 
-The reviewed source for `garden.mannamila.com` lives under `garden/`: the landing page, `privacy/`, `terms/`, `support/`, a `404.html`, and `agents/`, the page the app's "Share with my AI assistant" text links to (`https://garden.mannamila.com/agents?id=<id>`). Verify it before promotion:
+The reviewed source for `garden.mannamila.com` lives under `garden/`: the landing page (built on the Skald components, with the app's colours, icon and fonts, real screenshots and the how-it-works video in `media/`), `get/`, `privacy/`, `terms/`, `support/`, a `404.html`, and `agents/`, the page the app's "Share with my AI assistant" text links to (`https://garden.mannamila.com/agents?id=<id>`). Verify it before promotion:
 
 ```sh
 node garden/verify-site.mjs
@@ -168,9 +169,9 @@ The site verifier intentionally fails while `garden/site-config.json` still cont
 GARDEN_ALLOW_PLACEHOLDER_KEY=1 node garden/verify-site.mjs
 ```
 
-`garden/agents/track.js` is the only analytics code on any product site: when `/agents` opens in a browser with a structurally valid `id`, it sends one `assistant_link_opened` event to Amplitude's HTTP API (no SDK, no cookies, no storage; nothing under Do Not Track or Global Privacy Control, and nothing while the key is the placeholder). `garden/agents/link-id.js` only checks the id's shape and returns its random part; the rest of the id is checked on the server, and no server logic may live in this public tree (the verifier fails on it).
+Every route except `/agents/` loads `garden/analytics.js`, the Squash GA4 loader with the Garden hostname. `garden/agents/track.js` is the only measurement on `/agents/`: when `/agents` opens in a browser with a structurally valid `id`, it sends one `assistant_link_opened` event to Amplitude's HTTP API (no SDK, no cookies, no storage; nothing under Do Not Track or Global Privacy Control, and nothing while the key is the placeholder). `garden/agents/link-id.js` only checks the id's shape and returns its random part; the rest of the id is checked on the server, and no server logic may live in this public tree (the verifier fails on it).
 
-Store availability is controlled only by `garden/availability.json`, exactly as for Mila Inspire. Both platforms stay in `review` (shown as "In testing") while the app is with tester groups only.
+Store availability is controlled only by `garden/availability.json`, as for Skald (`android` and `ios`). Both platforms stay in `testing` with `storeUrl: null` while the app is with tester groups only; the page then shows no store buttons and says the app is in testing. When a store page opens in a signed-out browser, set that platform to `available` with its URL (`https://play.google.com/store/apps/details?id=com.mannamila.milagarden`, or `https://apps.apple.com/app/id<Apple ID>`), update `lastVerifiedAt`, and verify and promote again.
 
 After the Amplitude key is configured and the source commit is reviewed, preview and apply the exact public-tree promotion into a clean `garden-web` checkout:
 

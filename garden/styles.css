@@ -451,10 +451,15 @@ video:focus-visible {
 
 .proof {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.55fr);
+  grid-template-columns: minmax(0, 640px) minmax(260px, 340px);
+  justify-content: space-between;
   align-items: center;
   gap: clamp(40px, 7vw, 100px);
   border-top: 1px solid var(--line);
+}
+
+.proof-reverse {
+  grid-template-columns: minmax(260px, 340px) minmax(0, 640px);
 }
 
 .proof-reverse .proof-copy {
@@ -609,7 +614,7 @@ video:focus-visible {
   font: 400 1.2rem/1.55 var(--serif);
 }
 
-.final-cta-inner > .final-status {
+.final-cta-inner > p.final-status {
   margin-top: 28px;
   font: 600 1rem/1.5 var(--sans);
   color: var(--band-ink);
@@ -790,6 +795,7 @@ th {
 @media (max-width: 840px) {
   .hero,
   .proof,
+  .proof-reverse,
   .how-grid,
   .section-heading {
     grid-template-columns: 1fr;

@@ -8,7 +8,7 @@
 | `squash.mannamila.com` | **GA4 live** (page views, scrolls, outbound clicks, one custom event) | `analytics.js` | 2026-11-06 |
 | `skald.mannamila.com` | Retired | `retire-analytics.js` | 2026-07-28 |
 | `inspire.mannamila.com` | Retired | `retire-analytics.js` | 2026-07-28 |
-| `garden.mannamila.com` | Retired, plus one first-party Amplitude visit event on `/agents/` | `retire-analytics.js` (`404.html` loads it root-relative) | 2026-12-10 |
+| `garden.mannamila.com` | **GA4** (page views, store-button clicks, video plays) on every route except `/agents/`, which has only its first-party Amplitude visit event | `analytics.js` (`404.html` loads it root-relative; `/agents/` loads none) | 2026-12-10 |
 
 `scripts/test-analytics-contract.mjs` enforces one mode per site and discovers routes
 from the source trees, so a new HTML route fails verification unless it follows its
@@ -68,10 +68,23 @@ observable `_ga` and `_ga_*` cookie at `Path=/` as a host cookie and with
 nothing on localhost or the preview host. Browser JavaScript cannot remove HttpOnly
 cookies or cookies on another registrable domain, so the routine is best effort.
 
-## Mila Garden: retirement plus one visit event on `/agents`
+## Mila Garden GA4 contract and the `/agents` exception
 
-The Mila Garden source follows the retirement contract on every route. Its one
-addition:
+Mila Garden uses the Squash GA4 contract: `garden/analytics.js` is Squash's
+loader with the hostname `garden.mannamila.com` (same property, MannaMila
+Websites, `G-E0E4FPDPTB`; Google Signals and ad personalization off; host-scoped
+cookie). Every human route loads it: `/`, `/get/`, `/privacy/`, `/terms/`,
+`/support/` and `404.html` (root-relative). `garden/app.js` sends two events
+when the loader is active: `store_link_click` (`store`: `ios` or `android`,
+`link_location`: the page section) and `video_play` (`video`: `how_it_works`,
+first play only). Promotion removes the old `retire-analytics.js` from the
+deployment.
+
+`/agents/` is the per-route exception, declared in
+`scripts/test-analytics-contract.mjs` as `noAnalyticsPages`: it is read by chat
+assistants and promises minimal tracking, so it loads no Google Analytics and no
+retirement script. No other page links to it; the private Worker answers 404
+unless the link carries an id the app made. Its only measurement:
 
 The Mila Garden app's "Share with my AI assistant" text links to
 `https://garden.mannamila.com/agents?id=<id>`. The app already sends an
@@ -126,11 +139,14 @@ After a Squash deployment, in a clean browser profile:
    collection is declared live. Initial processing can lag even when the request is
    correct.
 
-After a Skald, Inspire or Garden deployment, confirm the opposite: no request to
+After a Garden deployment, run the Squash checks above for `garden.mannamila.com`
+on `/`, `/get/`, `/privacy/`, `/terms/` and `/support/`. Opening
+`/agents/?id=<a real share id>` must show no Google request and exactly one POST
+to `api2.amplitude.com/2/httpapi`.
+
+After a Skald or Inspire deployment, confirm the opposite: no request to
 `googletagmanager.com` or `google-analytics.com`, `analytics.js` returns 404, and no
-`_ga*` cookie remains after loading a route. On Garden, opening
-`/agents/?id=<a real share id>` shows exactly one POST to
-`api2.amplitude.com/2/httpapi` and no request on any other route.
+`_ga*` cookie remains after loading a route.
 
 Treat source tests, deployed-file parity, browser network evidence and the Analytics
 Realtime report as distinct evidence. A green source test does not prove that an older

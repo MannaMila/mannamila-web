@@ -11,7 +11,7 @@ This repository owns MannaMila's shared public web source and the GitHub Pages w
 | `MannaMila/skald-web` | `https://skald.mannamila.com/` | `skald.mannamila.com` | Standalone Skald product site at a domain root |
 | `MannaMila/inspire-web` | `https://inspire.mannamila.com/` | `inspire.mannamila.com` | Standalone Mila Inspire placeholder at a domain root |
 | `MannaMila/squash-web` | `https://squash.mannamila.com/` | `squash.mannamila.com` | Standalone Mila Squash product site at a domain root. **Cloudflare-proxied since 2026-11-06** (see below) |
-| `MannaMila/garden-web` | `https://garden.mannamila.com/` | `garden.mannamila.com` | Standalone Mila Garden product site at a domain root (source `garden/`) |
+| `MannaMila/garden-web` | `https://garden.mannamila.com/` | `garden.mannamila.com` | Standalone Mila Garden product site at a domain root (source `garden/`). **Cloudflare-proxied, with a private Worker on `/agents*`** (see below) |
 
 The custom domain belongs to the deployment repository, not automatically to the corresponding directory in this repository. Keep any copy or promotion from a source directory to a standalone Pages repository explicit and reviewable.
 
@@ -100,6 +100,16 @@ Cloudflare (Caching → Configuration → Custom Purge) afterwards. The completi
 items about the Pages API certificate state do not apply to this host.
 If GitHub's certificate ever reaches `approved`, the record can return to DNS only and the
 redirect rule can be disabled. Skald and Inspire remain DNS-only.
+
+## Exception: `garden.mannamila.com` is proxied by Cloudflare
+
+The `garden` DNS record is **Proxied** in Cloudflare, like Squash's. A private
+Cloudflare Worker is routed on `garden.mannamila.com/agents*` only: it answers
+404 unless the link carries an id the Mila Garden app made, and serves the
+static page from GitHub Pages otherwise. Every other path goes straight to Pages
+through the proxy. The Worker's source and secrets are not in this public
+repository. The Squash notes on Cloudflare caching of assets and 404 responses
+apply here too, and no page on the site links to `/agents/`.
 
 ## Completion Gate
 

@@ -217,6 +217,12 @@ for (const route of routes) {
     assert.match(tag, /\balt="[^"]+"/, `${name} image needs meaningful alt text: ${tag}`);
   }
 
+  // Owner rule 2026-12-10: /agents answers 404 unless the link carries an id the app
+  // made, so no other page may link to it (the address may appear only as text).
+  if (name !== "agents/index.html") {
+    assert.doesNotMatch(html, /\bhref="[^"]*agents(?:\/|\b)[^"]*"/, `${name} must not link to the assistant page`);
+  }
+
   // Every relative or root-relative reference must resolve to a real file.
   const routeDir = dirname(join(root, name));
   for (const [, ref] of html.matchAll(/(?:src|href)="((?:\.{1,2})?\/[^"#?]*)"/g)) {
