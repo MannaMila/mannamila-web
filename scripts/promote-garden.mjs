@@ -25,9 +25,13 @@ const publicRoots = [
   "404.html",
   "styles.css",
   "app.js",
-  "retire-analytics.js",
+  "analytics.js",
   "availability.json",
   "site-config.json",
+  "assets",
+  "fonts",
+  "media",
+  "get",
   "privacy",
   "terms",
   "support",
@@ -35,7 +39,8 @@ const publicRoots = [
 ];
 // Source-only files inside public roots that are never published.
 const isSourceOnly = (file) => file.endsWith(".test.mjs");
-const retiredPublicRoots = ["analytics.js"];
+// Garden moved from the retirement script to the GA4 loader on 2026-12-10.
+const retiredPublicRoots = ["retire-analytics.js"];
 const preservedTopLevel = new Set([
   ".git",
   ".gitignore",

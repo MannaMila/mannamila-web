@@ -2,14 +2,16 @@
 
 // Per-site analytics contract.
 //
-// - "retire" sites (Skald, Inspire, Mila Garden) ship no Google Analytics. Every HTML route loads only
+// - "retire" sites (Skald, Inspire) ship no Google Analytics. Every HTML route loads only
 //   retire-analytics.js, which expires legacy _ga cookies and makes no network request.
-// - "ga4" sites (Mila Squash, since 2026-11-06) load exactly one hostname-gated GA4 loader,
+// - "ga4" sites (Mila Squash since 2026-11-06, Mila Garden since 2026-12-10) load exactly one hostname-gated GA4 loader,
 //   analytics.js, on every HTML route, with Google Signals and ad personalization off and
 //   a host-scoped cookie. Nothing else on the site may initialize analytics or write cookies.
-// - One narrow exception on a retire site: Mila Garden's agents/track.js may send one
-//   first-party visit event to Amplitude's HTTP API (no SDK, no cookies, no storage), and
-//   only garden/agents/index.html may load it. No other file on any site may contact Amplitude.
+// - Per-route exceptions on Mila Garden: agents/index.html (read by chat assistants) loads
+//   no Google Analytics and no retirement script; its only measurement is agents/track.js,
+//   one first-party visit event to Amplitude's HTTP API (no SDK, no cookies, no storage),
+//   and no other page may load that script. No other file on any site may contact Amplitude.
+//   404.html is served at any depth, so it loads analytics.js from the site root.
 
 import assert from "node:assert/strict";
 import { access, readdir, readFile } from "node:fs/promises";
@@ -25,11 +27,18 @@ const allSites = [
   {
     sourcePath: "garden",
     hostname: "garden.mannamila.com",
-    mode: "retire",
+    mode: "ga4",
+    measurementId: "G-E0E4FPDPTB",
     // The single Amplitude visit script and the one page allowed to load it.
     amplitudeVisit: { script: "agents/track.js", page: "agents/index.html" },
-    // A 404 page is served at any depth, so it loads the retirement script from the root.
+    // Routes that load no Google Analytics at all (and no retirement script).
+    noAnalyticsPages: ["agents/index.html"],
+    // A 404 page is served at any depth, so it loads its site loader from the root.
     rootRelativeLoaderPages: ["404.html"],
+    // Garden only: consent mode denied by default, the Google tag requested only after
+    // "Allow analytics cookies", GPC/DNT as "No thanks", never on /agents, and no query
+    // string in page_location or page_referrer.
+    consent: { storageKey: "mila-garden-analytics-choice" },
   },
 ];
 const args = process.argv.slice(2);
@@ -192,26 +201,165 @@ const verifyRetireSite = async (site, root, files) => {
   assert.deepEqual(previewCookieWrites, [], "preview hosts must not mutate cookies");
 };
 
-const runLoader = (source, hostname) => {
+const runLoader = (source, hostname, options = {}) => {
   const appended = [];
   const created = [];
+  const cookieWrites = [];
+  const listeners = [];
+  const makeElement = (tag) => {
+    const element = {
+      tag,
+      hidden: false,
+      children: [],
+      attributes: {},
+      setAttribute(name, value) {
+        element.attributes[name] = value;
+      },
+      append(...nodes) {
+        element.children.push(...nodes);
+      },
+      addEventListener(type, handler) {
+        element.handlers = { ...(element.handlers ?? {}), [type]: handler };
+      },
+      focus() {},
+    };
+    return element;
+  };
+  const bodyNodes = [];
+  const choiceLinks = (options.choiceLinks ?? 0) > 0 ? Array.from({ length: options.choiceLinks }, () => makeElement("button")) : [];
   const document = {
+    readyState: "complete",
+    referrer: options.referrer ?? "",
     createElement(tag) {
-      const element = { tag };
+      const element = makeElement(tag);
       created.push(element);
       return element;
     },
     head: { append: (...nodes) => appended.push(...nodes) },
+    body: { append: (...nodes) => bodyNodes.push(...nodes) },
+    addEventListener: (type, handler) => listeners.push([type, handler]),
+    querySelectorAll: (selector) => (selector === "[data-cookie-choice]" ? choiceLinks : []),
   };
   Object.defineProperty(document, "cookie", {
-    get: () => "",
-    set: () => {
-      throw new Error("the GA4 loader must not write cookies directly");
+    get: () => options.cookie ?? "",
+    set: (value) => {
+      if (!options.allowCookieExpiry) throw new Error("the GA4 loader must not write cookies directly");
+      cookieWrites.push(value);
     },
   });
-  const window = { location: { hostname } };
-  vm.runInNewContext(source, { document, window, Date });
-  return { window, appended, created };
+  const store = new Map(Object.entries(options.storage ?? {}));
+  const localStorage = {
+    getItem: (key) => (store.has(key) ? store.get(key) : null),
+    setItem: (key, value) => store.set(key, String(value)),
+  };
+  const window = {
+    location: { hostname, pathname: options.pathname ?? "/" },
+    navigator: options.navigator ?? {},
+    localStorage,
+  };
+  vm.runInNewContext(source, { document, window, Date, URL, String });
+  const line = bodyNodes.find((node) => node.className === "cookie-line");
+  const buttons = (line?.children ?? []).filter((node) => node.tag === "button");
+  const press = (label) => buttons.find((node) => node.textContent === label).handlers.click();
+  return { window, appended, created, cookieWrites, store, line, press, choiceLinks };
+};
+
+const verifyConsentLoader = (site, loader) => {
+  const { storageKey } = site.consent;
+  const tagSrc = `https://www.googletagmanager.com/gtag/js?id=${site.measurementId}`;
+  const layer = (run) => JSON.parse(JSON.stringify((run.window.dataLayer ?? []).map((entry) => Array.from(entry))));
+  const expectNoTag = (run, why) =>
+    assert.equal(run.appended.length, 0, `${site.sourcePath}: ${why} must not request the Google tag`);
+
+  // First visit: consent default denied before js/config, no tag, the line is shown.
+  const first = runLoader(loader, site.hostname, { pathname: "/", choiceLinks: 1 });
+  const entries = layer(first);
+  assert.deepEqual(entries[0], [
+    "consent",
+    "default",
+    { analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" },
+  ], "consent default must be all denied and come first");
+  assert.equal(entries[1]?.[0], "js");
+  assert.equal(entries[2]?.[0], "config");
+  assert.equal(entries[2]?.[1], site.measurementId);
+  assert.equal(entries[2]?.[2]?.allow_google_signals, false);
+  assert.equal(entries[2]?.[2]?.allow_ad_personalization_signals, false);
+  assert.equal(entries[2]?.[2]?.cookie_domain, site.hostname);
+  assert.equal(entries[2]?.[2]?.page_location, `https://${site.hostname}/`);
+  expectNoTag(first, "a first visit before any choice");
+  assert.ok(first.line && first.line.hidden === false, "the cookie line must show on a first visit");
+  assert.equal(first.line.attributes.role, "region", "the cookie line is a plain region, not a dialog");
+
+  // Allow: consent update granted, the tag once, the choice remembered, the line hidden.
+  first.press("Allow analytics cookies");
+  assert.equal(first.store.get(storageKey), "granted");
+  assert.deepEqual(layer(first).at(-1), ["consent", "update", { analytics_storage: "granted" }]);
+  assert.equal(first.appended.length, 1);
+  assert.equal(first.appended[0].src, tagSrc);
+  assert.equal(first.appended[0].async, true);
+  assert.equal(first.line.hidden, true);
+
+  // No thanks: nothing requested, remembered, line hidden.
+  const refused = runLoader(loader, site.hostname, { pathname: "/" });
+  refused.press("No thanks");
+  assert.equal(refused.store.get(storageKey), "denied");
+  expectNoTag(refused, "No thanks");
+  assert.equal(refused.line.hidden, true);
+
+  // Remembered answers: no line; granted loads the tag, denied does not.
+  const back = runLoader(loader, site.hostname, { storage: { [storageKey]: "granted" } });
+  assert.equal(back.appended.length, 1, "a remembered Allow loads the tag");
+  assert.equal(back.line.hidden, true, "an answered choice never shows the line again");
+  const backNo = runLoader(loader, site.hostname, { storage: { [storageKey]: "denied" }, choiceLinks: 1 });
+  expectNoTag(backNo, "a remembered No thanks");
+  assert.equal(backNo.line.hidden, true);
+  // The Cookie choice link shows the line again; withdrawing expires _ga cookies.
+  backNo.choiceLinks[0].handlers.click({ preventDefault() {} });
+  assert.equal(backNo.line.hidden, false, "Cookie choice must show the line again");
+  const withdraw = runLoader(loader, site.hostname, {
+    storage: { [storageKey]: "granted" },
+    cookie: "_ga=GA1.1.1; _ga_E0E4FPDPTB=GS1.1; other=1",
+    allowCookieExpiry: true,
+  });
+  withdraw.press("No thanks");
+  assert.equal(withdraw.store.get(storageKey), "denied");
+  assert.deepEqual(layer(withdraw).at(-1), ["consent", "update", { analytics_storage: "denied" }]);
+  assert.deepEqual(
+    withdraw.cookieWrites.map((value) => value.split("=")[0]),
+    ["_ga", "_ga_E0E4FPDPTB"],
+    "withdrawal expires only the Google Analytics cookies",
+  );
+  for (const write of withdraw.cookieWrites) {
+    assert.match(write, new RegExp(`=; Max-Age=0; Path=/; Domain=${escapeRegExp(site.hostname)};`));
+  }
+
+  // GPC and DNT count as No thanks without asking, even over a stored Allow.
+  for (const navigator of [{ globalPrivacyControl: true }, { doNotTrack: "1" }]) {
+    const signal = runLoader(loader, site.hostname, { navigator, storage: { [storageKey]: "granted" } });
+    expectNoTag(signal, `${JSON.stringify(navigator)}`);
+    assert.equal(signal.line.hidden, true, "a privacy signal must not ask");
+  }
+
+  // Never on the assistant page or with an id in the path; no query in URLs sent.
+  for (const pathname of ["/agents", "/agents/", "/agents/index.html", "/AGENTS/x", "/x/id=abc"]) {
+    const run = runLoader(loader, site.hostname, { pathname, storage: { [storageKey]: "granted" } });
+    assert.equal(run.window.dataLayer, undefined, `${pathname} must not start analytics`);
+    assert.equal(run.created.length, 0, `${pathname} must not create anything`);
+  }
+  const fromShare = runLoader(loader, site.hostname, {
+    pathname: "/privacy/",
+    referrer: "https://garden.mannamila.com/agents/?id=mg1.abc.def.ghi#x",
+    storage: { [storageKey]: "granted" },
+  });
+  const config = layer(fromShare).find((entry) => entry[0] === "config")[2];
+  assert.equal(config.page_location, `https://${site.hostname}/privacy/`);
+  assert.equal(config.page_referrer, `https://${site.hostname}/agents/`);
+  for (const referrer of ["https://example.com/?id=1", "https://example.com/p/id=2", "not a url", ""]) {
+    const run = runLoader(loader, site.hostname, { referrer });
+    const value = layer(run).find((entry) => entry[0] === "config")[2].page_referrer;
+    assert.doesNotMatch(value, /id=|\?/, `referrer ${referrer} must be sent without its query`);
+  }
+  assert.doesNotMatch(JSON.stringify(layer(fromShare)), /id=/, "no id= may reach the data layer");
 };
 
 const verifyGa4Site = async (site, root, files) => {
@@ -232,7 +380,15 @@ const verifyGa4Site = async (site, root, files) => {
     assert.doesNotMatch(html, forbiddenAnalyticsSource, `${site.sourcePath}/${page} must not inline analytics; use analytics.js`);
     assert.doesNotMatch(html, /document\.cookie\s*=/, `${site.sourcePath}/${page} must not contain inline cookie-writing code`);
     assert.doesNotMatch(html, /retire-analytics\.js/, `${site.sourcePath}/${page} must not load the retirement script`);
-    assert.match(html, loaderTag(pagePath, loaderPath), `${site.sourcePath}/${page} must load analytics.js with defer`);
+    if ((site.noAnalyticsPages ?? []).includes(page)) {
+      assert.doesNotMatch(html, /<script\b[^>]*src=["'][^"']*analytics\.js["']/, `${site.sourcePath}/${page} must load no analytics loader`);
+      continue;
+    }
+    assert.match(
+      html,
+      loaderTag(pagePath, loaderPath, (site.rootRelativeLoaderPages ?? []).includes(page)),
+      `${site.sourcePath}/${page} must load analytics.js with defer`,
+    );
     assert.equal(
       [...html.matchAll(/<script\s+src=["'][^"']*analytics\.js["']/g)].length,
       1,
@@ -253,6 +409,16 @@ const verifyGa4Site = async (site, root, files) => {
   assert.match(loader, /allow_ad_personalization_signals:\s*false/, "ad personalization must be off");
   assert.match(loader, new RegExp(`cookie_domain:\\s*"${escapeRegExp(site.hostname)}"`), "the GA cookie must be scoped to the product host");
   assert.match(loader, new RegExp(`hostname !== "${escapeRegExp(site.hostname)}"`), "the loader must be gated to the production hostname");
+  if (site.consent) {
+    assert.doesNotMatch(loader, /\bfetch\s*\(|XMLHttpRequest|sendBeacon/, "the loader makes no request of its own");
+    verifyConsentLoader(site, loader);
+    for (const hostname of ["mannamila.github.io", "localhost", "127.0.0.1", "skald.mannamila.com", "mannamila.com"]) {
+      const other = runLoader(loader, hostname);
+      assert.equal(other.created.length, 0, `${hostname} must not load the Google tag`);
+      assert.equal(other.window.dataLayer, undefined, `${hostname} must not create a data layer`);
+    }
+    return;
+  }
   assert.doesNotMatch(loader, /document\.cookie|\bfetch\s*\(|XMLHttpRequest|sendBeacon/, "the loader only configures gtag and appends the Google tag");
 
   const production = runLoader(loader, site.hostname);

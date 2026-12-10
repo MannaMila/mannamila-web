@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,12 +24,12 @@ try {
   await writeFile(join(target, ".nojekyll"), "");
   await writeFile(join(target, ".github/workflows/pages.yml"), "name: Pages\n");
   await writeFile(join(target, "README.md"), "# garden-web\n");
-  await writeFile(join(target, "analytics.js"), "legacy analytics loader\n");
+  await writeFile(join(target, "retire-analytics.js"), "retired cookie script\n");
 
   const dryRun = run("--dry-run", "--allow-dirty-source", "--allow-placeholder-key");
   assert.equal(dryRun.status, 0, dryRun.stderr);
   assert.match(dryRun.stdout, /Dry run/);
-  assert.match(dryRun.stdout, /remove\s+analytics\.js/);
+  assert.match(dryRun.stdout, /remove\s+retire-analytics\.js/);
   await assert.rejects(readFile(join(target, "index.html")));
 
   const apply = run("--apply", "--allow-dirty-source", "--allow-placeholder-key");
@@ -44,8 +44,10 @@ try {
   await assert.rejects(readFile(join(target, "agents/link-id.test.mjs")));
   await assert.rejects(readFile(join(target, "agents/share-id.js")));
   assert.equal(await readFile(join(target, "README.md"), "utf8"), "# garden-web\n");
-  await assert.rejects(readFile(join(target, "analytics.js"), "utf8"));
-  assert.match(await readFile(join(target, "retire-analytics.js"), "utf8"), /Max-Age=0/);
+  await assert.rejects(readFile(join(target, "retire-analytics.js"), "utf8"));
+  assert.match(await readFile(join(target, "analytics.js"), "utf8"), /G-E0E4FPDPTB/);
+  assert.match(await readFile(join(target, "get/index.html"), "utf8"), /App availability/);
+  await access(join(target, "media/how-it-works.vtt"));
   await assert.rejects(readFile(join(target, "verify-site.mjs")));
   assert.equal(await readFile(join(target, "CNAME"), "utf8"), "garden.mannamila.com\n");
   assert.equal(await readFile(join(target, ".github/workflows/pages.yml"), "utf8"), "name: Pages\n");
@@ -57,7 +59,15 @@ try {
   assert.ok(manifest.files["index.html"]);
   assert.ok(manifest.files["styles.css"]);
   assert.ok(manifest.files["app.js"]);
-  assert.ok(manifest.files["retire-analytics.js"]);
+  assert.ok(manifest.files["analytics.js"]);
+  assert.ok(manifest.files["get/index.html"]);
+  assert.ok(manifest.files["media/how-it-works.mp4"]);
+  assert.ok(manifest.files["media/how-it-works-poster.jpg"]);
+  assert.ok(manifest.files["assets/apple-touch-icon.png"]);
+  assert.ok(manifest.files["assets/favicon-32.png"]);
+  assert.ok(manifest.files["assets/app-store-badge.svg"]);
+  assert.ok(manifest.files["fonts/lora.woff"]);
+  assert.ok(manifest.files["fonts/Lora-OFL.txt"]);
   assert.ok(manifest.files["availability.json"]);
   assert.ok(manifest.files["site-config.json"]);
   assert.ok(manifest.files["privacy/index.html"]);
@@ -69,7 +79,7 @@ try {
   assert.ok(manifest.files["agents/link-id.js"]);
   assert.ok(manifest.files["agents/track.js"]);
   assert.equal(manifest.files["agents/link-id.test.mjs"], undefined);
-  assert.equal(manifest.files["analytics.js"], undefined);
+  assert.equal(manifest.files["retire-analytics.js"], undefined);
   assert.equal(manifest.files["verify-site.mjs"], undefined);
 
   const check = run("--check", "--allow-dirty-source", "--allow-placeholder-key");

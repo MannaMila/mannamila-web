@@ -3,22 +3,31 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f3f1e7" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#131a15" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fbf7ef" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)">
     <meta name="color-scheme" content="light dark">
-    <meta name="description" content="Mila Garden measures the direct sun a spot in your garden really gets by scanning the sky with your phone, then matches plants to that light. Layouts, frost and weather alerts, and your garden data stays on your phone. For Android and iPhone, by MannaMila LLC.">
+    <meta name="description" content="Scan the sky above a garden spot to estimate its direct-sun hours. Find plants for that light and your hardiness zone in a catalog of more than 18,000. For iPhone and Android.">
     <link rel="canonical" href="https://garden.mannamila.com/">
+    <link rel="icon" href="./assets/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="icon" href="./assets/icon-192.png" sizes="192x192" type="image/png">
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_US">
     <meta property="og:site_name" content="Mila Garden">
-    <meta property="og:title" content="Mila Garden — Measure the sun your garden really gets.">
-    <meta property="og:description" content="Scan the sky with your phone to measure each spot's direct sun, then match plants to the light you measured. For Android and iPhone.">
+    <meta property="og:title" content="Mila Garden: measure the sun your garden gets">
+    <meta property="og:description" content="Scan above a bed or pot to estimate its direct sun by month. Find plants that match its light and hardiness zone.">
     <meta property="og:url" content="https://garden.mannamila.com/">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:image" content="https://garden.mannamila.com/assets/og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Mila Garden shows 3.3 hours of direct sun for an example bed.">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Mila Garden">
-    <meta name="twitter:description" content="Scan the sky with your phone to measure each spot's direct sun, then match plants to the light you measured.">
-    <title>Mila Garden — Measure the Sun Your Garden Really Gets</title>
-    <script src="./retire-analytics.js" defer></script>
+    <meta name="twitter:description" content="Scan above a bed or pot to estimate its direct sun by month. Find plants that match its light and hardiness zone.">
+    <meta name="twitter:image" content="https://garden.mannamila.com/assets/og.jpg">
+    <title>Mila Garden: Measure the Sun Your Garden Gets</title>
+    <script src="./analytics.js" defer></script>
+    <link rel="preload" href="./fonts/lora.woff" as="font" type="font/woff" crossorigin>
     <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
@@ -26,136 +35,199 @@
 
     <header class="site-header" data-header>
       <div class="header-inner">
-        <a class="brand" href="https://www.mannamila.com/" aria-label="MannaMila home">
-          <span class="brand-studio">MannaMila</span>
+        <a class="brand" href="./" aria-label="Mila Garden home">
+          <img class="brand-mark" src="./assets/icon-64.png" width="32" height="32" alt="">
           <span class="brand-product">Mila Garden</span>
+          <span class="brand-studio">MannaMila</span>
         </a>
-        <nav class="site-nav" aria-label="Landing page">
-          <a href="#measure">Measure</a>
-          <a href="#features">Features</a>
-          <a href="#privacy-promise">Privacy</a>
-          <a href="./support/">Support</a>
+        <nav class="site-nav" aria-label="Sections">
+          <a href="#sun">Sun</a>
+          <a href="#plants">Plants</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#faq">Questions</a>
         </nav>
+        <a class="button button-small" href="#get" data-get-label>App availability</a>
       </div>
     </header>
 
     <main id="main-content">
-      <section class="hero section" aria-labelledby="hero-title">
+      <section class="hero section" data-section="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow">Mila Garden</p>
-          <h1 id="hero-title">Measure the sun your garden really gets.</h1>
-          <p class="hero-dek">Stand where you want to plant, hold up your phone and turn slowly to scan the sky. Mila Garden works out when trees, fences and buildings block the sun at that spot, through the whole year, and matches plants from its catalog to the light you measured.</p>
+          <p class="eyebrow">Mila Garden for iPhone and Android</p>
+          <h1 id="hero-title">Find out how much sun your garden gets.</h1>
+          <p class="hero-dek">The scan records where trees and buildings block the sky. Mila Garden estimates when direct sun can reach the spot and lists matching plants from a catalog of more than 18,000.</p>
 
           <div class="availability-card" data-availability-region aria-live="polite">
-            <p class="availability-copy" data-availability-copy>In testing for Android and iPhone. Not yet in the stores.</p>
+            <p class="availability-copy" data-availability-copy>Checking store availability.</p>
             <div class="store-links" data-store-links hidden>
-              <a class="store-link" data-store-link="play" href="#stores" hidden>Get it on Google Play</a>
-              <a class="store-link" data-store-link="appstore" href="#stores" hidden>Download on the App Store</a>
+              <a class="store-link store-link-apple" data-store-link="ios" hidden>
+                <img src="./assets/app-store-badge.svg" width="250" height="83" alt="Download on the App Store">
+              </a>
+              <a class="store-link store-link-google" data-store-link="android" hidden>
+                <img src="./assets/google-play-badge.png" width="646" height="250" alt="Get it on Google Play">
+              </a>
             </div>
           </div>
 
-          <p class="microcopy"><strong>No account.</strong> Your garden, spots, plants, notes and photos stay on your phone.</p>
+          <div class="hero-actions">
+            <a class="text-link" href="#how-it-works">Watch how it works <span aria-hidden="true">↓</span></a>
+          </div>
         </div>
 
-        <figure class="hero-art">
-          <svg viewBox="0 0 400 300" role="img" aria-labelledby="hero-art-title">
-            <title id="hero-art-title">A drawing of the sun's path over a garden bed, with a tree blocking part of the path.</title>
-            <rect width="400" height="300" rx="14" fill="#dfe9e4"/>
-            <path d="M30 230 Q200 20 370 230" fill="none" stroke="#d99a2b" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
-            <path d="M118 120 Q200 36 300 118" fill="none" stroke="#d99a2b" stroke-width="6" stroke-linecap="round"/>
-            <circle cx="214" cy="68" r="20" fill="#e8b551"/>
-            <rect x="300" y="150" width="14" height="80" fill="#8a5a2c"/>
-            <circle cx="307" cy="138" r="44" fill="#2e6a3f"/>
-            <rect x="0" y="230" width="400" height="70" fill="#8a5a2c"/>
-            <rect x="120" y="214" width="150" height="26" rx="4" fill="#6b4422"/>
-            <path d="M150 214 q-6 -22 6 -32 q6 12 -6 32 M195 214 q-8 -26 4 -40 q10 16 -4 40 M240 214 q-6 -20 8 -30 q4 12 -8 30" fill="#4f8f5c"/>
-            <rect x="60" y="246" width="24" height="42" rx="5" fill="#1d2a20"/>
-            <rect x="64" y="250" width="16" height="30" rx="2" fill="#cfe0cc"/>
-          </svg>
-          <figcaption>The bold arc is the sun this bed gets; the tree takes the rest.</figcaption>
+        <figure class="hero-visual shot-card shot-card-phone">
+          <img src="./assets/result.webp" width="600" height="1304" alt="Example bed under a dogwood. Estimated sun today, 8:00 to 8:25 a.m. The app lists 4,924 matching plants." fetchpriority="high">
+          <figcaption>This example bed averages 3.3 hours of direct sun a day over the growing season.</figcaption>
         </figure>
       </section>
 
-      <section class="section" id="measure" aria-labelledby="measure-title">
-        <p class="eyebrow">How it works</p>
-        <h2 id="measure-title">Measured, not guessed.</h2>
-        <ol class="steps">
-          <li><strong>Scan the sky.</strong> At leaf height, back camera facing up, turn slowly in place. The phone maps which parts of the sky are open and which are blocked.</li>
-          <li><strong>See the hours.</strong> Mila Garden follows the sun across that sky for every day of the year: hours of direct sun today, each month and over the growing season.</li>
-          <li><strong>Pick plants that fit.</strong> The plant catalog is matched to the light you measured, and to your hardiness zone, so you see what will thrive in that spot.</li>
-        </ol>
-        <p class="microcopy">Indoors, measure window light, or run an indoor light check away from a window.</p>
-      </section>
-
-      <section class="section" id="features" aria-labelledby="features-title">
-        <p class="eyebrow">In the app</p>
-        <h2 id="features-title">Everything starts from the light you measured.</h2>
-        <ul class="feature-grid">
-          <li>
-            <svg class="feature-icon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="8" fill="#d99a2b"/><path d="M20 3v6M20 31v6M3 20h6M31 20h6M8 8l4 4M28 28l4 4M8 32l4-4M28 12l4-4" stroke="#d99a2b" stroke-width="3" stroke-linecap="round"/></svg>
-            <h3>Sun measurements</h3>
-            <p>Direct sun for each spot through the day and the year, from a scan of the real sky at that spot.</p>
-          </li>
-          <li>
-            <svg class="feature-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36V18" stroke="#2e6a3f" stroke-width="3" stroke-linecap="round"/><path d="M20 20c-10 0-14-8-14-14 8 0 14 4 14 14zM20 24c8 0 13-6 13-12-7 0-13 4-13 12z" fill="#2e6a3f"/></svg>
-            <h3>Plant matches</h3>
-            <p>Plants from the catalog ranked by how well they fit each spot's measured light and your hardiness zone.</p>
-          </li>
-          <li>
-            <svg class="feature-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="3" fill="none" stroke="#8a5a2c" stroke-width="3"/><rect x="10" y="10" width="10" height="8" fill="#2e6a3f"/><rect x="23" y="20" width="8" height="10" fill="#2e6a3f"/></svg>
-            <h3>Layouts</h3>
-            <p>Draw your garden's areas and place your beds and planters on them, so you can see what sits where.</p>
-          </li>
-          <li>
-            <svg class="feature-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v32M6 12l28 16M34 12L6 28" stroke="#5b86a6" stroke-width="3" stroke-linecap="round"/></svg>
-            <h3>Frost and weather alerts</h3>
-            <p>Notices for frost, heat, wind and heavy rain at your garden, from the US National Weather Service or MET Norway.</p>
-          </li>
-          <li>
-            <svg class="feature-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="11" y="4" width="18" height="32" rx="4" fill="none" stroke="#1d2a20" stroke-width="3"/><path d="M16 22l3 3 6-7" stroke="#2e6a3f" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
-            <h3>On your phone</h3>
-            <p>No account. Your garden lives on your phone, and you can export a full backup file at any time.</p>
-          </li>
-          <li>
-            <svg class="feature-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 10h28v18H18l-8 6v-6H6z" fill="none" stroke="#2e6a3f" stroke-width="3" stroke-linejoin="round"/></svg>
-            <h3>Ask your assistant</h3>
-            <p>Send your measured garden as text to the assistant you already use, with <a href="./agents/">a page that explains the format</a>.</p>
-          </li>
+      <section class="section section-narrow" aria-label="Mila Garden in numbers">
+        <ul class="proof-strip">
+          <li><strong>18,000+</strong><span>plants in the catalog</span></li>
+          <li><strong>Monthly</strong><span>direct-sun estimates for outdoor scans</span></li>
+          <li><strong>4</strong><span>kinds of weather alert: frost, heat, wind and heavy rain</span></li>
         </ul>
       </section>
 
-      <section class="section" id="privacy-promise" aria-labelledby="privacy-title">
-        <div class="promise">
-          <p class="eyebrow">Your garden's privacy</p>
-          <h2 id="privacy-title">Your garden data stays on your phone.</h2>
-          <p>Spots, plants, notes, photos and sky scans are kept on your phone. Weather forecasts need your garden's coordinates, and plant pictures load from Wikimedia Commons. Where usage statistics are active, the app sends screen and feature activity with a random install ID, never your photos, notes, search words, typed names or garden coordinates.</p>
-          <p>Read the full <a href="./privacy/">privacy policy</a>. It is written in plain language.</p>
+      <section class="proof section" id="sun" data-section="sun" aria-labelledby="sun-title">
+        <div class="proof-copy">
+          <p class="eyebrow">Sun measurement</p>
+          <h2 id="sun-title">How to scan a bed or pot.</h2>
+          <p>Hold the phone at leaf height. Follow the gold band on screen, then scan the rest of the sky. The phone records which parts of the sky are open and which are blocked by your house, the trees and the fences around you.</p>
+          <p>The result shows when direct sun can first and last reach the spot today. You can also see monthly estimates and the growing-season average of the hours of direct sun the spot can get.</p>
+          <p>Indoors, measure the light through a window, or run an indoor light check away from the window.</p>
+        </div>
+        <figure class="shot-card shot-card-phone">
+          <img src="./assets/measure.webp" width="600" height="1304" loading="lazy" alt="Outdoor scan instructions showing the phone held at leaf height with the camera facing up.">
+          <figcaption>The circle fills as you scan.</figcaption>
+        </figure>
+      </section>
+
+      <section class="proof proof-reverse section" id="plants" data-section="plants" aria-labelledby="plants-title">
+        <div class="proof-copy">
+          <p class="eyebrow">Plant catalog</p>
+          <h2 id="plants-title">Find plants for your spot in a catalog of more than 18,000.</h2>
+          <p>Open a measured spot and Mila Garden lists plants that fit its sun hours and your hardiness zone, best match first. Plant entries include names, size, light needs and hardiness information.</p>
+          <p>Search by plant name or type, such as ground cover. Add the plants you grow to each spot and Mila Garden keeps them with that spot's measurements.</p>
+        </div>
+        <figure class="shot-card shot-card-phone">
+          <img src="./assets/plants.webp" width="600" height="1304" loading="lazy" alt="The example bed has 4,924 matches. Lenten rose and creeping lilyturf appear first for 3.3 hours of sun in zone 7b.">
+          <figcaption>Matches for a part-shade bed in zone 7b.</figcaption>
+        </figure>
+      </section>
+
+      <section class="section section-narrow how" id="how-it-works" data-section="how-it-works" aria-labelledby="how-title">
+        <div class="section-heading">
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title">How to scan a spot and find plants.</h2>
+        </div>
+        <div class="how-grid">
+          <figure class="video-frame">
+            <video data-how-it-works controls playsinline preload="metadata" width="432" height="676" poster="./media/how-it-works-poster.jpg" aria-label="Mila Garden tour: scanning a spot, finding plants and weather alerts, 30 seconds" aria-describedby="how-transcript">
+              <source src="./media/how-it-works.mp4" type="video/mp4">
+              <track kind="captions" src="./media/how-it-works.vtt" srclang="en" label="English">
+              Read the <a href="#how-transcript">transcript</a> below.
+            </video>
+          </figure>
+          <div class="transcript">
+            <h3 id="how-transcript-title">Transcript</h3>
+            <ol id="how-transcript" data-transcript aria-labelledby="how-transcript-title">
+              <li>Welcome to Mila. Here's how it works.</li>
+              <li>Point your phone at the sky from the spot.</li>
+              <li>Sweep slowly to paint the sky and measure its sunlight.</li>
+              <li>See plants ranked for that light and your climate.</li>
+              <li>Mila alerts you when frost, heat, wind or heavy rain could affect your plants.</li>
+              <li>Ready? Measure your first spot.</li>
+            </ol>
+          </div>
         </div>
       </section>
 
-      <section class="section" id="stores" aria-labelledby="stores-title">
-        <p class="eyebrow" data-availability-kicker>In testing for Google Play and the App Store</p>
-        <h2 id="stores-title">For Android and iPhone.</h2>
-        <p data-availability-note>Mila Garden is with a small group of testers on Android and iPhone. This page will link to Google Play and the App Store when the app opens there.</p>
-        <div class="stores-grid">
-          <div><h3>One-time unlock</h3><p>An optional one-time unlock is bought and restored through Google Play or the App Store, under their store terms.</p></div>
-          <div><h3>Android and iPhone</h3><p>The same garden tools on both, built for the phone you carry outside.</p></div>
-          <div><h3>Independent</h3><p>Mila Garden is independently published by MannaMila LLC.</p></div>
+      <section class="proof section" id="weather" data-section="weather" aria-labelledby="weather-title">
+        <div class="proof-copy">
+          <p class="eyebrow">Weather alerts</p>
+          <h2 id="weather-title">Frost and weather alerts.</h2>
+          <p>Mila Garden checks your local forecast for frost, heat, wind and heavy rain. A frost alert shows the forecast low and suggests which plants to bring indoors.</p>
+          <p>Forecasts come from the US National Weather Service for gardens in the United States and from MET Norway elsewhere.</p>
         </div>
-        <p class="microcopy">Questions? Visit the <a href="./support/">support page</a>.</p>
+        <figure class="shot-card shot-card-phone">
+          <img src="./assets/weather.webp" width="600" height="1304" loading="lazy" alt="Saturday's frost alert lists one zonal geranium to bring indoors and 13 plants to leave outside.">
+          <figcaption>The example forecast is 28°F. The app suggests bringing in the zonal geranium.</figcaption>
+        </figure>
+      </section>
+
+      <section class="section section-narrow keep" id="privacy-promise" aria-labelledby="keep-title">
+        <div class="keep-box">
+          <p class="eyebrow">Your data</p>
+          <h2 id="keep-title">Your saved garden is stored on your phone.</h2>
+          <p>You do not need an account. Your spots, plants, notes and photos are stored on your phone, and you can export a backup file whenever you like. The <a href="./privacy/">privacy policy</a> explains what the app sends for forecasts and usage statistics, and what you can choose to share.</p>
+        </div>
+      </section>
+
+      <section class="faq section section-narrow" id="faq" data-section="faq" aria-labelledby="faq-title">
+        <div class="faq-heading">
+          <p class="eyebrow">Questions</p>
+          <h2 id="faq-title">Questions about Mila Garden</h2>
+        </div>
+        <div class="faq-list">
+          <details>
+            <summary>Which phones does Mila Garden run on?</summary>
+            <p>Mila Garden runs on compatible iPhones, iPads, Android phones and Android tablets.</p>
+          </details>
+          <details>
+            <summary>How do I measure a spot?</summary>
+            <p>Stand where the plant will grow. Hold the phone at leaf height with the back camera facing up, then turn slowly in place. Follow the gold band first, then scan the rest of the sky. A sky scan takes about a minute.</p>
+          </details>
+          <details>
+            <summary>Can I measure light indoors?</summary>
+            <p>Yes. Use the Indoors tab to measure window light, or run an indoor light check away from a window.</p>
+          </details>
+          <details>
+            <summary>Where do the weather alerts come from?</summary>
+            <p>From the US National Weather Service for gardens in the United States, and from MET Norway for gardens elsewhere. Mila Garden sends them your garden's location to get the forecast.</p>
+          </details>
+          <details>
+            <summary>Do I need an account?</summary>
+            <p>No. Your garden is stored on your phone. Export a backup file and keep it somewhere else before you change or reset your phone.</p>
+          </details>
+          <details>
+            <summary>Can I ask a chat assistant about my garden?</summary>
+            <p>Yes. The app opens your phone's share sheet with text about your spots, layouts and plants. You choose where to send it. The text includes a link that explains the format to the assistant.</p>
+          </details>
+          <details>
+            <summary>Who makes Mila Garden?</summary>
+            <p>MannaMila LLC publishes Mila Garden. Questions go to <a href="./support/">support</a>.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="final-cta" id="get" data-section="get" aria-labelledby="final-cta-title">
+        <div class="final-cta-inner">
+          <p class="eyebrow" data-availability-kicker>iPhone and Android</p>
+          <h2 id="final-cta-title" data-get-label>App availability</h2>
+          <div class="store-links store-links-final" data-store-links hidden>
+            <a class="store-link store-link-apple" data-store-link="ios" hidden>
+              <img src="./assets/app-store-badge.svg" width="250" height="83" alt="Download on the App Store">
+            </a>
+            <a class="store-link store-link-google" data-store-link="android" hidden>
+              <img src="./assets/google-play-badge.png" width="646" height="250" alt="Get it on Google Play">
+            </a>
+          </div>
+          <p class="final-status" data-availability-copy>Checking store availability.</p>
+        </div>
       </section>
     </main>
 
     <footer class="site-footer">
       <div>
         <a class="footer-brand" href="https://www.mannamila.com/">MannaMila</a>
-        <span>Mila Garden by MannaMila LLC.</span>
+        <span>Mila Garden is published by MannaMila LLC.</span>
       </div>
       <nav aria-label="Footer">
         <a href="./privacy/">Privacy</a>
         <a href="./terms/">Terms</a>
         <a href="./support/">Support</a>
-        <a href="./agents/">For assistants</a>
+        <button type="button" class="footer-button" data-cookie-choice>Cookie choice</button>
+        <a href="#main-content">Back to top ↑</a>
       </nav>
     </footer>
 
