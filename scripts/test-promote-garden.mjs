@@ -82,9 +82,18 @@ try {
   assert.match(brokenCheck.stderr, /parity/i);
 
   await writeFile(join(target, "CNAME"), "garden.mannamila.com\n");
-  const placeholder = run("--dry-run", "--allow-dirty-source");
-  assert.notEqual(placeholder.status, 0, "the placeholder Amplitude key must block promotion without the flag");
-  assert.match(placeholder.stderr, /placeholder Amplitude API key/);
+  // The source either still holds the placeholder (promotion must refuse without the flag) or a
+  // configured key (promotion must go through without it).
+  const sourceConfig = JSON.parse(
+    await readFile(new URL("../garden/site-config.json", import.meta.url), "utf8"),
+  );
+  const unflagged = run("--dry-run", "--allow-dirty-source");
+  if (/^REPLACE_WITH_/.test(sourceConfig.amplitudeApiKey)) {
+    assert.notEqual(unflagged.status, 0, "the placeholder Amplitude key must block promotion without the flag");
+    assert.match(unflagged.stderr, /placeholder Amplitude API key/);
+  } else {
+    assert.equal(unflagged.status, 0, unflagged.stderr);
+  }
 
   await writeFile(join(target, "CNAME"), "wrong.example\n");
   const wrongDomain = run("--dry-run", "--allow-dirty-source", "--allow-placeholder-key");
