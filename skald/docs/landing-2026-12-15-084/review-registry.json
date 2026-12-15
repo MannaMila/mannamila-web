@@ -1,0 +1,80 @@
+{
+  "registry": "skald-landing-084-2026-12-15",
+  "date": "2026-12-15",
+  "decision": "APPROVED",
+  "roles": [
+    {
+      "role": "Repo & philology fact-checker 1",
+      "model": "gemini-4-carbon-high",
+      "sessionId": "factcheck-1:c256dbf8ec3b4063"
+    },
+    {
+      "role": "Draft copy & provenance auditor 2",
+      "model": "gemini-4-carbon-high",
+      "sessionId": "factcheck-2:1e1dc78dd39a4dd6"
+    },
+    {
+      "role": "Lead author & resolver 3",
+      "model": "gemini-4-carbon-high",
+      "sessionId": "resolver-3:afe84c6033b64f67"
+    }
+  ],
+  "websiteFilesSha256": {
+    "index.html": "5274f9ba8404f5addc9fb04c59cd5d23478f39da7e5c1a6f704c4cfc45ffb063",
+    "styles.css": "c5f10686cb54d24a7753a49319de9dfa2033af65fea4d8741843d59170f5d8c6",
+    "app.js": "551e93695af53d774287e4477e4157ae91f09cca9645c004ea9dee8d611f74db",
+    "get/index.html": "839a478a225b6b082e92ffe8eafb90faeb5bcdf751b40d174b865a91dedfb30a",
+    "availability.json": "c9ac00c32be7719b97a43cf8f3ebd6ea308c0125aed580936bb16e551cb52559",
+    "assets/ancient-scholia-od1.webp": "606846e384e3f713ac8983ad5f58945b88350470e3c5ac855b4d5f93646db357",
+    "assets/greeks-library.webp": "f2a503ec61c8d0f8598de18d971a6da82c6e3fd3872a921bde8fb5ea1bb49470",
+    "assets/greeks-plate.webp": "3c9ca06fd3707be6e65b0bdae68ad328d6fd465544fb890eb0b3701865031609",
+    "assets/skald-the-greeks-og.jpg": "cbcad62ac6a91c4442a3d4e3c25168430377ea3e91af461df3a3d7af656ba7af"
+  },
+  "websiteTextBindings": {
+    "product_name": "Skald: the Greeks",
+    "former_product_name": "Skald: Odyssey",
+    "former_product_name_mentions": 2,
+    "hero_alt": "Library screen: a large card for Homer’s Odyssey with a painting above it, buttons for Epic, Drama, History, Philosophy and Lyric, then rows for the Iliad, the Homeric Hymns, Hesiod, Aeschylus and Sophocles, each with a small cover picture.",
+    "hero_caption": "The library: the Odyssey first, then five shelves.",
+    "plate_alt": "Reading screen, Herodotus Book I in Godley’s translation: after the opening sentence, a photograph of a marble bust of a bearded man, captioned Herodotus, Named on His Bust, Roman, 2nd century CE; the text continues below it.",
+    "plate_caption": "The opening of Herodotus, Book I, with a Roman marble bust that has his name cut into it.",
+    "greek_alt": "Skald on iPad, with the Ancient Greek beside an English translation.",
+    "art_alt": "Skald showing Pieter Lastman’s Odysseus and Minerva with its collection details and a reading note.",
+    "map_alt": "Skald voyage map with locations from the Odyssey.",
+    "art_caption": "Open an artwork alongside the poem.",
+    "og_and_twitter_image_alt": "Two Skald screens: the library with its shelves, and the opening of Herodotus with a marble bust beside the text.",
+    "og_and_twitter_image_url": "https://skald.mannamila.com/assets/skald-the-greeks-og.jpg?v=20261117",
+    "og_card_text_lines": [
+      "Skald: the Greeks",
+      "Spend some time with the Greeks."
+    ],
+    "availability_sentence": "Skald is available on Android, iPhone, and iPad in the United States, Canada, Australia, New Zealand, and the 27 member states of the European Union.",
+    "forbidden_stale_framing": [
+      "next update",
+      "next Skald update",
+      "next app update",
+      "coming in version",
+      "arrives with version",
+      "Preview the next",
+      "look up a person or place",
+      "tap a stop",
+      "tap a place"
+    ],
+    "allowed_next_update_heading": "Hear about the next update.",
+    "scholia_alt": "Ancient scholia card open on Odyssey Book I, line 1, with the English switch selected above Antisthenes’ defense of why Homer calls Odysseus polytropos.",
+    "scholia_caption": "Odyssey I.1: an ancient note switched to English, with the Greek verse pinned above it."
+  },
+  "approved_sha256": {
+    "resolved-index.html": "5274f9ba8404f5addc9fb04c59cd5d23478f39da7e5c1a6f704c4cfc45ffb063"
+  },
+  "supersession": {
+    "priorWebsiteRegistry": {
+      "path": "skald/docs/landing-2026-11-17-greeks/review-registry.json",
+      "sha256": "56047b20dfffda03d2b20c2f0a56ab20387454c4b344ee76281297917a1eb8e0",
+      "supersededEntries": {
+        "approved_sha256.resolved-index.html": "d7e6f482a4bdb1ac5fc2cc74e9a882e47e74b525810e1f94ddf28e71d2fe7fd2"
+      },
+      "replacement": "5274f9ba8404f5addc9fb04c59cd5d23478f39da7e5c1a6f704c4cfc45ffb063"
+    }
+  }
+}
