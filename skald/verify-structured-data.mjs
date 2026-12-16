@@ -4,7 +4,10 @@ import { resolve, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { blocks, faq, posts, meta, decode, origin } from './structured-data.mjs';
 const root = resolve(process.argv[2] ?? dirname(fileURLToPath(import.meta.url)));
-const deploy = resolve(process.argv[3] ?? (existsSync(join(root, 'sitemap.xml')) ? root : join(root, '../../skald-web-seo')));
+// The sitemap lives in the deploy repo (skald-web): pass its checkout as the second argument or
+// SKALD_WEB_DIR; the default is a sibling skald-web checkout.
+const deployArg = process.argv[3] ?? process.env.SKALD_WEB_DIR ?? (existsSync(join(root, 'sitemap.xml')) ? root : join(root, '../../skald-web'));
+const deploy = resolve(deployArg);
 const read = file => readFileSync(join(root, file), 'utf8');
 let count = 0;
 for (const file of ['index.html', 'updates/index.html', 'translations/index.html', 'support/index.html', 'privacy/index.html', 'waitlist-privacy/index.html']) {
