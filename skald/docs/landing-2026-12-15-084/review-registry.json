@@ -20,10 +20,10 @@
     }
   ],
   "websiteFilesSha256": {
-    "index.html": "af4b1c0a0f5185df966886183f8998a166632c6bc2f29570bd4a6e5a5e0c8ea0",
+    "index.html": "37cae099f5bb350a2172a5b15a7b974bab4924e35e595f67e2824057ab3ae14c",
     "styles.css": "c5f10686cb54d24a7753a49319de9dfa2033af65fea4d8741843d59170f5d8c6",
     "app.js": "551e93695af53d774287e4477e4157ae91f09cca9645c004ea9dee8d611f74db",
-    "get/index.html": "839a478a225b6b082e92ffe8eafb90faeb5bcdf751b40d174b865a91dedfb30a",
+    "get/index.html": "50dfee71f514bb9ac876c3e3956443590b8606b98fcb81527970aa07fb78ef84",
     "availability.json": "c9ac00c32be7719b97a43cf8f3ebd6ea308c0125aed580936bb16e551cb52559",
     "assets/ancient-scholia-od1.webp": "606846e384e3f713ac8983ad5f58945b88350470e3c5ac855b4d5f93646db357",
     "assets/greeks-library.webp": "f2a503ec61c8d0f8598de18d971a6da82c6e3fd3872a921bde8fb5ea1bb49470",
@@ -65,7 +65,7 @@
     "scholia_caption": "Odyssey I.1: an ancient note switched to English, with the Greek verse pinned above it."
   },
   "approved_sha256": {
-    "resolved-index.html": "af4b1c0a0f5185df966886183f8998a166632c6bc2f29570bd4a6e5a5e0c8ea0"
+    "resolved-index.html": "37cae099f5bb350a2172a5b15a7b974bab4924e35e595f67e2824057ab3ae14c"
   },
   "supersession": {
     "priorWebsiteRegistry": {
@@ -74,7 +74,7 @@
       "supersededEntries": {
         "approved_sha256.resolved-index.html": "d7e6f482a4bdb1ac5fc2cc74e9a882e47e74b525810e1f94ddf28e71d2fe7fd2"
       },
-      "replacement": "af4b1c0a0f5185df966886183f8998a166632c6bc2f29570bd4a6e5a5e0c8ea0"
+      "replacement": "37cae099f5bb350a2172a5b15a7b974bab4924e35e595f67e2824057ab3ae14c"
     }
   },
   "ownerDirectedAmendments": [
@@ -87,6 +87,25 @@
       "change": "technical head-only markup (JSON-LD, apple-itunes-app meta), no visible copy change, owner authorised 2026-12-16, no three-role review",
       "review": "No three-role review was run for this amendment. Existing reviewer entries describe the previously reviewed page; no reviewer entries were added or changed.",
       "checkerNote": "Text bindings ignore application/ld+json scripts because the machine-readable FAQ repeats the visible FAQ. Full-file hashes still bind the amended page and resolved snapshot."
+    },
+    {
+      "date": "2026-12-16",
+      "ownerRuling": "Owner, 2026-12-16, on being told the App Store listing shows Size 378.9 MB for 0.8.4 and asked whether to drop the under-200 MB claim or confirm the download sizes: \"drop the claim\".",
+      "files": [
+        "index.html",
+        "get/index.html",
+        "updates/index.html"
+      ],
+      "sha256_before": {
+        "index.html": "af4b1c0a0f5185df966886183f8998a166632c6bc2f29570bd4a6e5a5e0c8ea0",
+        "get/index.html": "839a478a225b6b082e92ffe8eafb90faeb5bcdf751b40d174b865a91dedfb30a"
+      },
+      "sha256_after": {
+        "index.html": "37cae099f5bb350a2172a5b15a7b974bab4924e35e595f67e2824057ab3ae14c",
+        "get/index.html": "50dfee71f514bb9ac876c3e3956443590b8606b98fcb81527970aa07fb78ef84"
+      },
+      "change": "Removed every statement that the app is under 200 MB: feature card 04 trailing clause, the offline section eyebrow (now \"Local-first\"), \"cellular-friendly download under 200 MB\" (now \"download\"), the ticket stub (now \"Offline\"), the offline FAQ answer (now \"work offline\"), the closing eyebrow suffix, the /get/ line (now \"Offline.\"), and the last sentence of the art paragraph in the 0.8.4 journal post. FAQ JSON-LD regenerated from the page. No wording was added beyond what the deletions required.",
+      "review": "No three-role review was run for this amendment. Existing reviewer entries describe the previously reviewed page; no reviewer entries were added or changed."
     }
   ]
 }
