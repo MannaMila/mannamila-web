@@ -1,4 +1,4 @@
-import json,hashlib,sys
+import json,hashlib,sys,re
 from pathlib import Path
 from html.parser import HTMLParser
 class Page(HTMLParser):
@@ -24,7 +24,8 @@ for olderPath in ["docs/landing-2026-10-02-copy-3/review-registry.json","docs/la
  prior=older
 p=Page();p.feed(html.decode());assert len(p.ids)==len(set(p.ids));assert all(x[1:] in p.ids for x in p.links if x.startswith('#'))
 assert any('com.mannamila.skald' in x for x in p.links);assert any('id6790579937' in x for x in p.links)
-text=reg['websiteTextBindings'];page=html.decode();app=(r/'app.js').read_text()
+# Machine-readable FAQ duplicates do not count as visible copy bindings.
+text=reg['websiteTextBindings'];page=re.sub(r'<script\b[^>]*type=[\"\']application/ld\+json[\"\'][^>]*>[\s\S]*?</script>', '', html.decode());app=(r/'app.js').read_text()
 # The approved page retired the preview framing; it must not come back in the page or in app.js.
 # The one approved exception is the email sign-up heading, which is about future news, not a version.
 assert page.count(text['allowed_next_update_heading'])==1;scan=(page.replace(text['allowed_next_update_heading'],'')+app).lower()
