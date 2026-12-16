@@ -20,7 +20,7 @@
     }
   ],
   "websiteFilesSha256": {
-    "index.html": "5274f9ba8404f5addc9fb04c59cd5d23478f39da7e5c1a6f704c4cfc45ffb063",
+    "index.html": "205e525c5dfb9ecab7aa10acb964139d9ae451e7e2684aebb8d93e8badb10d81",
     "styles.css": "c5f10686cb54d24a7753a49319de9dfa2033af65fea4d8741843d59170f5d8c6",
     "app.js": "551e93695af53d774287e4477e4157ae91f09cca9645c004ea9dee8d611f74db",
     "get/index.html": "839a478a225b6b082e92ffe8eafb90faeb5bcdf751b40d174b865a91dedfb30a",
@@ -65,7 +65,7 @@
     "scholia_caption": "Odyssey I.1: an ancient note switched to English, with the Greek verse pinned above it."
   },
   "approved_sha256": {
-    "resolved-index.html": "5274f9ba8404f5addc9fb04c59cd5d23478f39da7e5c1a6f704c4cfc45ffb063"
+    "resolved-index.html": "205e525c5dfb9ecab7aa10acb964139d9ae451e7e2684aebb8d93e8badb10d81"
   },
   "supersession": {
     "priorWebsiteRegistry": {
@@ -74,7 +74,19 @@
       "supersededEntries": {
         "approved_sha256.resolved-index.html": "d7e6f482a4bdb1ac5fc2cc74e9a882e47e74b525810e1f94ddf28e71d2fe7fd2"
       },
-      "replacement": "5274f9ba8404f5addc9fb04c59cd5d23478f39da7e5c1a6f704c4cfc45ffb063"
+      "replacement": "205e525c5dfb9ecab7aa10acb964139d9ae451e7e2684aebb8d93e8badb10d81"
     }
-  }
+  },
+  "ownerDirectedAmendments": [
+    {
+      "date": "2026-12-16",
+      "ownerRuling": "Owner authorised 2026-12-16 via the technical SEO lane brief.",
+      "file": "index.html",
+      "sha256_before": "5274f9ba8404f5addc9fb04c59cd5d23478f39da7e5c1a6f704c4cfc45ffb063",
+      "sha256_after": "205e525c5dfb9ecab7aa10acb964139d9ae451e7e2684aebb8d93e8badb10d81",
+      "change": "technical head-only markup (JSON-LD, apple-itunes-app meta), no visible copy change, owner authorised 2026-12-16, no three-role review",
+      "review": "No three-role review was run for this amendment. Existing reviewer entries describe the previously reviewed page; no reviewer entries were added or changed.",
+      "checkerNote": "Text bindings ignore application/ld+json scripts because the machine-readable FAQ repeats the visible FAQ. Full-file hashes still bind the amended page and resolved snapshot."
+    }
+  ]
 }
