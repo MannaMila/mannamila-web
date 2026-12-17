@@ -1,0 +1,11 @@
+- Accuracy 1 — accepted. Both volumes say on page 4 that the notes were selected and arranged by line.
+- Accuracy 2 — replaced. The caption keeps all three forces named on page 525 and uses note 66 in place of the later landfall to show what the commentary adds.
+- Accuracy 3 — replaced. The lead describes the facing pages of the poem once. Pages 6 and 7 cover different subjects.
+- Accuracy 4 — replaced. The shorter reading instruction keeps the matching numbers and the warning about long notes from the guide on page 11.
+- Accuracy 5 — replaced. The paragraph points to the full CC BY 4.0 terms, names the requested credit and follows page 4 on the source texts. The book does not establish the US public domain claim.
+- Reader 1 — accepted. The lead distinguishes the complete poem from the selected notes and identifies Murray’s 1919 translation as on page 4.
+- Reader 2 — replaced. Pages 524–525 and the proverb in note 66 are exact. The caption adds the wave and current alongside the North Wind to match Murray.
+- Reader 3 — replaced. The raised number gives readers a useful starting point. Page 11 also explains where to find the rest of a long note.
+- Reader 4 — replaced. The heading and shorter introduction tie the estimate to Sternberg’s scholia translation. The quotation matches the manuscript and page 6 exactly.
+- Reader 5 — accepted. The narrower heading fits the distinction on page 4 between the translated notes and arrangement and the other texts.
+- Reader 6 — accepted. Page 4 already records the edition and ID, and readers need neither to find the downloads or send corrections.
