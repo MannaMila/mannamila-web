@@ -20,10 +20,10 @@
     }
   ],
   "websiteFilesSha256": {
-    "index.html": "37cae099f5bb350a2172a5b15a7b974bab4924e35e595f67e2824057ab3ae14c",
+    "index.html": "9d1f6e0aea9bac15efc900e77e57c3c3144cb73ffd940b5542ab0a732f4ae6ec",
     "styles.css": "c5f10686cb54d24a7753a49319de9dfa2033af65fea4d8741843d59170f5d8c6",
     "app.js": "551e93695af53d774287e4477e4157ae91f09cca9645c004ea9dee8d611f74db",
-    "get/index.html": "50dfee71f514bb9ac876c3e3956443590b8606b98fcb81527970aa07fb78ef84",
+    "get/index.html": "23d9c6fa0189e74d24dbc68843a88ccafdbd4fd1f6e3bd5622a91d51c5519418",
     "availability.json": "c9ac00c32be7719b97a43cf8f3ebd6ea308c0125aed580936bb16e551cb52559",
     "assets/ancient-scholia-od1.webp": "606846e384e3f713ac8983ad5f58945b88350470e3c5ac855b4d5f93646db357",
     "assets/greeks-library.webp": "f2a503ec61c8d0f8598de18d971a6da82c6e3fd3872a921bde8fb5ea1bb49470",
@@ -65,7 +65,7 @@
     "scholia_caption": "Odyssey I.1: an ancient note switched to English, with the Greek verse pinned above it."
   },
   "approved_sha256": {
-    "resolved-index.html": "37cae099f5bb350a2172a5b15a7b974bab4924e35e595f67e2824057ab3ae14c"
+    "resolved-index.html": "9d1f6e0aea9bac15efc900e77e57c3c3144cb73ffd940b5542ab0a732f4ae6ec"
   },
   "supersession": {
     "priorWebsiteRegistry": {
@@ -74,7 +74,7 @@
       "supersededEntries": {
         "approved_sha256.resolved-index.html": "d7e6f482a4bdb1ac5fc2cc74e9a882e47e74b525810e1f94ddf28e71d2fe7fd2"
       },
-      "replacement": "37cae099f5bb350a2172a5b15a7b974bab4924e35e595f67e2824057ab3ae14c"
+      "replacement": "9d1f6e0aea9bac15efc900e77e57c3c3144cb73ffd940b5542ab0a732f4ae6ec"
     }
   },
   "ownerDirectedAmendments": [
@@ -105,6 +105,26 @@
         "get/index.html": "50dfee71f514bb9ac876c3e3956443590b8606b98fcb81527970aa07fb78ef84"
       },
       "change": "Removed every statement that the app is under 200 MB: feature card 04 trailing clause, the offline section eyebrow (now \"Local-first\"), \"cellular-friendly download under 200 MB\" (now \"download\"), the ticket stub (now \"Offline\"), the offline FAQ answer (now \"work offline\"), the closing eyebrow suffix, the /get/ line (now \"Offline.\"), and the last sentence of the art paragraph in the 0.8.4 journal post. FAQ JSON-LD regenerated from the page. No wording was added beyond what the deletions required.",
+      "review": "No three-role review was run for this amendment. Existing reviewer entries describe the previously reviewed page; no reviewer entries were added or changed."
+    },
+    {
+      "date": "2026-12-18",
+      "ownerRuling": "Owner, 2026-12-18, on being told that the home page, /updates/, /get/ and the book PDFs are not measured and that adding the tag would reverse a deliberate privacy choice: \"please do that - add the tags/merge/deploy\".",
+      "files": [
+        "index.html",
+        "get/index.html",
+        "updates/index.html",
+        "site-analytics.js"
+      ],
+      "sha256_before": {
+        "index.html": "37cae099f5bb350a2172a5b15a7b974bab4924e35e595f67e2824057ab3ae14c",
+        "get/index.html": "50dfee71f514bb9ac876c3e3956443590b8606b98fcb81527970aa07fb78ef84"
+      },
+      "sha256_after": {
+        "index.html": "9d1f6e0aea9bac15efc900e77e57c3c3144cb73ffd940b5542ab0a732f4ae6ec",
+        "get/index.html": "23d9c6fa0189e74d24dbc68843a88ccafdbd4fd1f6e3bd5622a91d51c5519418"
+      },
+      "change": "One head-only line on each of the three pages loads the new site-analytics.js (GA4 G-K0V3J9TLBF under the Art Atlas rule: never for European visitors, Global Privacy Control or Do Not Track; host-only skm_ cookie; Google Signals and ad personalization off; events click_store and book_download). No visible copy change.",
       "review": "No three-role review was run for this amendment. Existing reviewer entries describe the previously reviewed page; no reviewer entries were added or changed."
     }
   ]
