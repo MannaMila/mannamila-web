@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | `lean.mannamila.com` | **GA4** (proof opens, step selections, goal views) | `analytics.js` | 2026-11-30 |
 | `squash.mannamila.com` | **GA4 live** (page views, scrolls, outbound clicks, one custom event) | `analytics.js` | 2026-11-06 |
-| `skald.mannamila.com` | Retired | `retire-analytics.js` | 2026-07-28 |
+| `skald.mannamila.com` | **GA4, consent-gated**, on the home page, `/get/` and `/updates/` only (page views, store clicks, book downloads); retired on every other route in this source | `retire-analytics.js` on every route; `site-analytics.js` on those three | retired 2026-07-28; three routes measured since 2026-12-18 |
 | `inspire.mannamila.com` | Retired | `retire-analytics.js` | 2026-07-28 |
 | `garden.mannamila.com` | **GA4** (page views, store-button clicks, video plays) on every route except `/agents/`, which has only its first-party Amplitude visit event | `analytics.js` (`404.html` loads it root-relative; `/agents/` loads none) | 2026-12-10 |
 
@@ -60,13 +60,36 @@ stream setting in the Analytics admin, not in this repository.
 
 ## Skald and Inspire retirement contract
 
-Those sources contain no GA measurement ID, Google tag loader, `gtag` initialization
+Apart from the Skald exception below, those sources contain no GA measurement ID, Google tag loader, `gtag` initialization
 or analytics-cookie configuration, and ship no `analytics.js`. Every HTML route loads
 the identical `retire-analytics.js`, which on a `mannamila.com` hostname expires any
 observable `_ga` and `_ga_*` cookie at `Path=/` as a host cookie and with
 `Domain=mannamila.com`, makes no network request and creates no identifier. It does
 nothing on localhost or the preview host. Browser JavaScript cannot remove HttpOnly
 cookies or cookies on another registrable domain, so the routine is best effort.
+
+## Skald exception: `site-analytics.js` on three routes
+
+Owner decision 2026-12-18. `skald/index.html`, `skald/get/index.html` and
+`skald/updates/index.html` load `site-analytics.js` after `retire-analytics.js`; no
+other Skald route may. The file carries the rule already used by the Art Atlas and the
+translation pages, which exist only in the deploy repository (`MannaMila/skald-web`):
+
+1. it decides in the browser, before any request to Google, and sends nothing (no tag,
+   no `gtag` call, no cookie, no banner) for a visitor in a European time zone, a visitor
+   whose zone cannot be read, or a browser with Global Privacy Control or Do Not Track;
+2. otherwise it configures `G-K0V3J9TLBF` (property MannaMila Websites) with
+   `cookie_prefix: "skm"` so the retirement script leaves its cookie alone,
+   `cookie_domain: "none"` so the cookie stays on the Skald host, and Google Signals
+   and ad personalization off; advertising consent is denied by default;
+3. besides the page view it sends two events: `click_store` (`store`, `store_surface`)
+   and `book_download` (`file_name`, `volume`, `store_surface`). Only the file name, the
+   volume number and the page path are sent, never a query string.
+
+A visitor who opens a PDF directly from a link elsewhere runs no script and is not
+counted. `scripts/test-analytics-contract.mjs` pins the three routes and the settings
+above; `docs/analytics-europe.test.mjs` in the deploy repository runs the rule against
+each time zone.
 
 ## Mila Garden GA4 contract and the `/agents` exception
 
@@ -183,7 +206,8 @@ POST to `api2.amplitude.com/2/httpapi`; if the slashless form does not redirect,
 check that `track.js` and `link-id.js` still load. Following a link from that
 page to Home must arrive with an empty `document.referrer`.
 
-After a Skald or Inspire deployment, confirm the opposite: no request to
+After a Skald or Inspire deployment, confirm the opposite on every route outside the Skald
+exception: no request to
 `googletagmanager.com` or `google-analytics.com`, `analytics.js` returns 404, and no
 `_ga*` cookie remains after loading a route.
 

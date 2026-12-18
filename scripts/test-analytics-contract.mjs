@@ -4,6 +4,10 @@
 //
 // - "retire" sites (Skald, Inspire) ship no Google Analytics. Every HTML route loads only
 //   retire-analytics.js, which expires legacy _ga cookies and makes no network request.
+//   One exception on Skald (owner decision 2026-12-18): the home page, /get/ and the updates
+//   journal also load site-analytics.js, a GA4 loader that sends nothing for European
+//   visitors or when Global Privacy Control or Do Not Track is set. No other Skald route
+//   may load it, and no other Skald file may carry Google Analytics code.
 // - "ga4" sites (Mila Squash since 2026-11-06, Mila Garden since 2026-12-10) load exactly one hostname-gated GA4 loader,
 //   analytics.js, on every HTML route, with Google Signals and ad personalization off and
 //   a host-scoped cookie. Nothing else on the site may initialize analytics or write cookies.
@@ -21,7 +25,16 @@ import vm from "node:vm";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const allSites = [
-  { sourcePath: "skald", hostname: "skald.mannamila.com", mode: "retire" },
+  {
+    sourcePath: "skald",
+    hostname: "skald.mannamila.com",
+    mode: "retire",
+    consentGatedLoader: {
+      file: "site-analytics.js",
+      measurementId: "G-K0V3J9TLBF",
+      pages: ["index.html", "get/index.html", "updates/index.html"],
+    },
+  },
   { sourcePath: "squash", hostname: "squash.mannamila.com", mode: "ga4", measurementId: "G-E0E4FPDPTB" },
   { sourcePath: "inspire", hostname: "inspire.mannamila.com", mode: "retire" },
   {
@@ -123,6 +136,7 @@ const verifyRetireSite = async (site, root, files) => {
   const javascriptFiles = files.filter((file) => file.endsWith(".js"));
   const retirementLoaderPath = join(root, "retire-analytics.js");
   const retirementLoader = await readFile(retirementLoaderPath, "utf8");
+  const gated = site.consentGatedLoader;
 
   assert.ok(htmlPages.length > 0, `${site.sourcePath} must expose at least one HTML route`);
   await assert.rejects(
@@ -140,12 +154,49 @@ const verifyRetireSite = async (site, root, files) => {
       loaderTag(pagePath, retirementLoaderPath, (site.rootRelativeLoaderPages ?? []).includes(page)),
       `${site.sourcePath}/${page} must retire legacy GA cookies with retire-analytics.js`,
     );
+    if (gated) {
+      const loads = loaderTag(pagePath, join(root, gated.file)).test(html);
+      assert.equal(
+        loads,
+        gated.pages.includes(page),
+        `${site.sourcePath}/${page}: ${gated.file} is loaded by ${gated.pages.join(", ")} and by no other route`,
+      );
+      assert.equal(
+        html.split(gated.file).length - 1,
+        loads ? 1 : 0,
+        `${site.sourcePath}/${page} may reference ${gated.file} once at most`,
+      );
+    }
   }
 
   await verifyAmplitudeException(site, root, files);
 
   for (const file of javascriptFiles) {
     const source = await readFile(join(root, file), "utf8");
+    if (gated && file === gated.file) {
+      assert.ok(source.includes(`const GA_ID="${gated.measurementId}";`), `${file} must configure ${gated.measurementId}`);
+      for (const required of [
+        "navigator.globalPrivacyControl",
+        "navigator.doNotTrack==='1'",
+        "zone.indexOf('europe/')===0||zone.indexOf('etc/')===0",
+        "const ANALYTICS_ON=analyticsAllowed();",
+        "function track(name,params){if(ANALYTICS_ON)gtag('event',name,params)}",
+        "ad_storage:'denied'",
+        "cookie_prefix:'skm'",
+        "cookie_domain:'none'",
+        "allow_google_signals:false",
+        "allow_ad_personalization_signals:false",
+      ]) {
+        assert.ok(source.includes(required), `${site.sourcePath}/${file} must keep: ${required}`);
+      }
+      assert.equal(
+        [...source.matchAll(/googletagmanager\.com/g)].length,
+        1,
+        `${site.sourcePath}/${file} must append exactly one Google tag`,
+      );
+      assert.doesNotMatch(source, /document\.cookie|localStorage|sessionStorage|sendBeacon|\bfetch\s*\(/);
+      continue;
+    }
     assert.doesNotMatch(source, forbiddenAnalyticsSource, `${site.sourcePath}/${file} must not contain Google Analytics code`);
     if (file !== "retire-analytics.js") {
       assert.doesNotMatch(source, /document\.cookie\s*=/, `${site.sourcePath}/${file} must not write browser cookies`);
