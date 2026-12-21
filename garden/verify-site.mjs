@@ -480,7 +480,7 @@ for (const expected of [
   "those signals apply to this browser script only",
   "<strong>Testing builds</strong> for invited testers",
   "We have not yet published a retention period",
-  "<strong>Effective date:</strong> December 10, 2026",
+  "<strong>Effective date:</strong> December 21, 2026",
   "MannaMila LLC",
   "support@mannamila.com",
   "72 × 18",
@@ -489,7 +489,12 @@ for (const expected of [
   "Wikimedia Commons",
   "Amplitude",
   "random install ID",
-  "Share note",
+  "Share app activity",
+  "only after you select <strong>Allow</strong>",
+  "TestFlight build 46",
+  "clears events waiting to be sent",
+  "Garden Walk analysis is not included in the public app",
+  "directly to MannaMila",
   "a tenth of a degree",
   "no device identifier",
   "Do Not Track",
@@ -500,7 +505,9 @@ for (const expected of [
 ]) {
   assert.ok(privacy.includes(expected), `privacy/index.html must include: ${expected}`);
 }
-assert.ok(terms.includes("under their store terms"));
+assert.ok(terms.includes("garden notifications are free"));
+assert.doesNotMatch(privacy + terms, /one-time unlock/i);
+assert.doesNotMatch(support, /Share note/);
 assert.ok(terms.includes("Keep a backup file off your phone"));
 assert.ok(support.includes("back camera facing up"));
 assert.ok(support.includes("Indoors"));

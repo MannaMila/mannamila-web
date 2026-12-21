@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#fbf7ef" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)">
     <meta name="color-scheme" content="light dark">
-    <meta name="description" content="Privacy policy for Mila Garden, a garden app for Android and iPhone by MannaMila LLC: what stays on your phone, what leaves it, and your choices.">
+    <meta name="description" content="Privacy policy for Mila Garden, a garden app for Android, iPhone and iPad by MannaMila LLC: what stays on your phone, what leaves it, and your choices.">
     <link rel="canonical" href="https://garden.mannamila.com/privacy/">
     <title>Mila Garden — Privacy Policy | MannaMila LLC</title>
     <script src="../analytics.js" defer></script>
@@ -20,20 +20,20 @@
       <a class="doc-brand" href="../"><img src="../assets/icon-64.png" width="28" height="28" alt=""><span>Mila Garden</span></a>
       <p class="eyebrow">MannaMila LLC</p>
       <h1>Mila Garden — Privacy Policy</h1>
-      <p class="meta"><strong>Effective date:</strong> December 10, 2026<br>
-      <strong>Last updated:</strong> December 10, 2026<br>
+      <p class="meta"><strong>Effective date:</strong> December 21, 2026<br>
+      <strong>Last updated:</strong> December 21, 2026<br>
       This policy lives at <a href="https://garden.mannamila.com/privacy/">https://garden.mannamila.com/privacy/</a>.</p>
 
       <div class="note">
-        <p><strong>In short.</strong> Your garden, spots, plants, notes and photos stay on your phone. The app has no account. A few things leave the phone so features can work: your garden's coordinates go to a weather service for forecasts, plant pictures load from Wikimedia Commons, and, where usage statistics are active, screen and feature activity goes to Amplitude with a random install ID. You can export a full backup or delete your garden data at any time.</p>
+        <p><strong>In short.</strong> You can use Mila Garden without an account. Your garden lives on your device. Forecasts use your garden’s coordinates. If usage sharing is on, Amplitude receives app activity linked by a random install ID. You control what to include in feedback, reports and exports.</p>
       </div>
 
-      <p>This policy covers the Mila Garden app for Android and iPhone and this website, garden.mannamila.com. Mila Garden is published by MannaMila LLC ("we", "us").</p>
+      <p>This policy covers the Mila Garden app for Android, iPhone and iPad and this website, garden.mannamila.com. Mila Garden is published by MannaMila LLC ("we", "us").</p>
 
       <h2 id="on-your-phone">What stays on your phone</h2>
       <ul>
-        <li><strong>Your garden.</strong> Its areas, spots, plants, layouts, notes and photos are stored in the app on your phone. We have no account system and no copy of your garden on our servers.</li>
-        <li><strong>Sky scans.</strong> A sky scan uses the camera and the phone's motion and compass sensors to map which parts of the sky are open at a spot. The app keeps the result as a 72 × 18 grid of the sky and one rough picture of the sky. Both stay on your phone.</li>
+        <li><strong>Your garden.</strong> Areas, spots, layouts, plants, journal entries and photos are stored locally. We do not maintain an online backup. You can choose to send selected information as explained below.</li>
+        <li><strong>Sky scans.</strong> Mila uses the camera, compass and motion sensors to estimate direct sunlight. It stores a 72 × 18 sky grid and can save a panorama on your device. Usage statistics do not contain the image or the grid. A screenshot or a tester diagnostic report can show scan details if you include them with feedback.</li>
         <li><strong>Your garden's location.</strong> You choose your garden's town from a place list that is built into the app, so searching for a town does not send your search anywhere. The town's coordinates are stored on the phone and used for sun paths, frost dates, the hardiness zone and weather.</li>
       </ul>
 
@@ -48,26 +48,25 @@
       <h3>Plant library</h3>
       <p>The app's full plant catalog is fetched from MannaMila's own server. Before sending it, the server checks that the request comes from a genuine copy of the app, using Google Play Integrity on Android or Apple App Attest on iPhone, and gives the installation its own random identity for that purpose. This exchange carries no garden data.</p>
 
-      <h3>Usage statistics (Amplitude)</h3>
-      <p>Mila Garden uses Amplitude, an analytics service, to understand which features gardeners use and where the app has problems.</p>
+      <h3 id="usage">Usage statistics (Amplitude)</h3>
+      <p>We use Amplitude to learn which features people use, where scans stall and which problems to fix. We do not use this information for advertising.</p>
       <ul>
-        <li><strong>On iPhone,</strong> the app asks once after the welcome tour. Nothing is sent unless you choose <strong>Allow</strong>. <strong>Don't allow</strong> keeps it off. Either choice leaves every feature you own working, and you can change your choice in Settings.</li>
-        <li><strong>On Android,</strong> the app shows a brief notice after the tour and then reports app activity. Settings has the details.</li>
-        <li>Some builds have usage statistics turned off; Settings says so when that is the case.</li>
+        <li><strong>Android.</strong> Usage sharing is on by default in builds with analytics. Mila displays a notice before it starts sending events.</li>
+        <li><strong>iPhone and iPad.</strong> In the public app, sharing starts only after you select <strong>Allow</strong>. You can decline and use every garden tool. TestFlight build 46 uses the Android notice and default instead.</li>
+        <li><strong>Either platform.</strong> Change <strong>Share app activity</strong> in Settings at any time. Turning it off stops new collection and clears events waiting to be sent. It does not recall earlier uploads or a request already in progress. Builds without analytics say so in Settings.</li>
       </ul>
-      <p><strong>What is sent:</strong> each event carries a random install ID made on first use and kept in the app's own storage, which links activity from the same installation. Events include the screens and features used, measurement summaries, catalog plant selections, the number of characters in a plant search (never the characters), purchase steps and the price and currency the store showed, app and device details (app version, operating system and version, device maker and model), your garden's hardiness zone, and technical diagnostics.</p>
-      <p><strong>What is never sent:</strong> your name, street address, garden coordinates, typed plant and spot names, search words, notes, photos, audio and video. The app leaves the IP field out of its events, but the HTTPS connection still shows Amplitude your network IP address.</p>
-      <p>We use these statistics only to understand and improve the app. We do not use them for advertising.</p>
+      <p><strong>What Amplitude receives.</strong> A random install ID links activity from the same installation. Events include time and session identifiers, the app build, device and operating system, technical diagnostics and your hardiness zone. We keep test activity separate from public app statistics.</p>
+      <p>Events can describe screens and actions, tutorial playback, scan duration, camera and compass performance, sunlight estimates, plant selections, the length of a search, filters, garden counts, layouts, Panorama controls, report previews, taps to save or share, alerts and backup outcomes. Test features can report purchase steps, displayed prices and currency. The assistant sharing link is described below.</p>
+      <p><strong>What these events exclude.</strong> We do not send your name, address, exact coordinates, typed garden or plant names, search words, notes, images, recordings, report contents or recipients in usage events. We omit the IP field. Amplitude can see your network IP address when your device connects.</p>
 
-      <h3>Purchases</h3>
-      <p>The optional one-time unlock is bought and restored through Google Play or the Apple App Store. The store handles payment under its own terms and privacy policy; we do not receive your card or payment details. The app learns from the store whether the unlock is owned, and a usage event can record the purchase step and the price and currency the store showed.</p>
+      <h3>Garden tools</h3>
+      <p>Local garden tools and weather alerts are free. Garden Walk analysis is not included in the public app. If you share a report or an exported backup, review it before choosing its destination. The receiving person or service gets the data in that file, which can include names, photos or location information.</p>
 
-      <h3>Shake to report a problem</h3>
-      <p>Shaking your phone or holding three fingers on the screen opens a feedback note. What happens next depends on the build you have.</p>
-      <ul>
-        <li><strong>Testing builds</strong> for invited testers (TestFlight and the Google Play testing tracks): shake to report is on from the start and can be turned off in Settings. A submitted note is sent to MannaMila's server for the Mila team, with your text, a screenshot of the screen (ticked to start with; you can untick it), the recent app log (the app's own log lines from the last few minutes), the screen you were on, and app and device details (app version, phone maker and model, operating system version, screen size, text size and dark mode). A note that cannot be sent right away waits on the phone and is sent later.</li>
-        <li><strong>App Store and Google Play builds:</strong> shake to report is off until you turn it on in Settings. <strong>Share note</strong> opens your phone's share sheet so you choose where the note goes, for example an email to us. A screenshot is included only if you tick it (it starts unticked), and no app log is included. What you send is handled by the app or service you pick.</li>
-      </ul>
+      <h3>Feedback</h3>
+      <p>Tap Feedback to send a note directly to MannaMila. This works independently of usage sharing. Shake to report is an optional shortcut in Settings. It starts off in public builds and on in testing builds.</p>
+      <p><strong>Testing builds</strong> for invited testers also keep a local copy of submitted notes. A failed upload may be queued on the device for retry.</p>
+      <p>Notes include your text, the screen, app version, device model and operating system. You can uncheck the screen picture and app details before sending. App details include plant library status. Testing builds can also include recent diagnostic logs, the previous session after an unexpected exit and the scan record for the current spot.</p>
+      <p>Including garden information is a separate choice. It starts unchecked for every note. If checked, the attachment includes spot names, light readings, layouts, plants and a location rounded to a tenth of a degree. It excludes garden photos and journal notes.</p>
       <p>Notes that reach us are kept as described under <a href="#retention">Retention</a>. A usage event can record that a note was written and whether it had a screenshot, never its text.</p>
 
       <h3>"Share with my AI assistant (ChatGPT, Claude, Gemini, etc.)"</h3>
@@ -102,14 +101,14 @@
       <ul>
         <li>No account, sign-in or profile.</li>
         <li>No advertising, and no advertising identifiers.</li>
-        <li>No sharing of your garden with anyone unless you share it yourself.</li>
+        <li>You choose whether to share a garden export, report or feedback attachment.</li>
       </ul>
 
       <h2 id="retention">Retention</h2>
       <ul>
         <li><strong>On your phone:</strong> your garden data stays until you delete it in the app or uninstall the app.</li>
-        <li><strong>Usage statistics and assistant page visits:</strong> kept in Amplitude. We have not yet published a retention period for them; this page will state it once it is set.</li>
-        <li><strong>Website statistics:</strong> only if you allowed analytics cookies, kept in Google Analytics. We have not yet published a retention period for them; this page will state it once it is set.</li>
+        <li><strong>Usage statistics and assistant page visits:</strong> kept in Amplitude. We have not yet published a retention period for these records.</li>
+        <li><strong>Website statistics:</strong> only if you allowed analytics cookies, kept in Google Analytics. We have not yet published a retention period for these records.</li>
         <li><strong>Notes and emails you send us:</strong> kept as long as needed to answer and fix the problem.</li>
       </ul>
 
@@ -117,7 +116,7 @@
       <ul>
         <li><strong>Export.</strong> You can export a full backup file of your garden at any time from the app. Keep a copy off your phone before switching or resetting devices.</li>
         <li><strong>Delete.</strong> You can delete your garden data in the app at any time. Uninstalling the app also removes it from the phone.</li>
-        <li><strong>Usage statistics.</strong> On iPhone you can withdraw or give permission in Settings at any time.</li>
+        <li><strong>Usage statistics.</strong> Turn sharing on or off in Settings on either platform. To request deletion of data already sent, contact us below. We may need more information to identify records associated with a random installation ID.</li>
         <li><strong>Website cookies.</strong> Use <strong>Cookie choice</strong> on this site to allow or refuse Google Analytics cookies at any time.</li>
         <li><strong>Notifications, camera and other permissions.</strong> You can turn these off in your phone's system settings. Measuring the sky needs the camera; alerts need notifications.</li>
         <li><strong>Questions or requests</strong> about your data: email <a href="mailto:support@mannamila.com?subject=Mila%20Garden%20privacy">support@mannamila.com</a>.</li>
