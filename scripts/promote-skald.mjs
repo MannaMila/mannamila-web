@@ -16,6 +16,7 @@ import {
 } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkReadingPaths, readingFiles } from "./skald-reading-paths.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const sourceRoot = join(repoRoot, "skald");
@@ -34,6 +35,7 @@ const publicRoots = [
   "waitlist-privacy",
   "support",
   "feedback",
+  ...readingFiles,
 ];
 const retiredPublicRoots = ["analytics.js", "folio-24b3206ad4eceb1abe0c"];
 const feedbackRoots = ["feedback"];
@@ -207,7 +209,7 @@ const assertTarget = async (target) => {
   }
 
   const approvedTopLevel = new Set([
-    ...publicRoots,
+    ...publicRoots.map((root) => root.split("/")[0]),
     ...retiredPublicRoots,
     ...preservedTopLevel,
     generatedManifest,
@@ -271,6 +273,7 @@ const main = async () => {
   verifySource(options);
   const target = await assertTarget(options.target);
   if (options.feedbackOnly) await assertFeedbackDependencies(target);
+  else await Promise.all([checkReadingPaths(sourceRoot), checkReadingPaths(target)]);
   const sourceRoots = options.feedbackOnly ? feedbackRoots : publicRoots;
   const managedTargetRoots = options.feedbackOnly
     ? feedbackRoots
