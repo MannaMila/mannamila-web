@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { readingFiles } from "./skald-reading-paths.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const script = join(repoRoot, "scripts/promote-skald.mjs");
@@ -40,6 +41,8 @@ try {
   await mkdir(join(target, ".github/workflows"), { recursive: true });
   await mkdir(join(target, "docs"));
   await mkdir(join(target, "feedback"));
+  await mkdir(join(target, ".well-known"));
+  await writeFile(join(target, ".well-known/domain-verification.txt"), "owner verification\n");
   await mkdir(join(target, retiredMosaicRoute));
   await writeFile(join(target, "CNAME"), "skald.mannamila.com\n");
   await writeFile(join(target, ".nojekyll"), "");
@@ -68,6 +71,13 @@ try {
 
   const apply = run("--apply", "--allow-placeholder-form", "--allow-dirty-source");
   assert.equal(apply.status, 0, apply.stderr);
+  for (const file of readingFiles) {
+    assert.deepEqual(await readFile(join(target, file)), await readFile(join(repoRoot, "skald", file)));
+  }
+  assert.equal(
+    await readFile(join(target, ".well-known/domain-verification.txt"), "utf8"),
+    "owner verification\n",
+  );
   assert.match(await readFile(join(target, "index.html"), "utf8"), /One Odyssey\./);
   await assert.rejects(readFile(join(target, "analytics.js"), "utf8"));
   assert.match(await readFile(join(target, "feedback/index.html"), "utf8"), /Share feedback about Skald/);
@@ -261,6 +271,8 @@ try {
   assert.equal(typeof manifest.sourceTreeDirty, "boolean");
   assert.ok(manifest.files["index.html"]);
   assert.ok(manifest.files["retire-analytics.js"]);
+  for (const file of readingFiles) assert.ok(manifest.files[file]);
+  assert.equal(manifest.files[".well-known/domain-verification.txt"], undefined);
   assert.equal(manifest.files["analytics.js"], undefined);
   assert.ok(manifest.files["feedback/index.html"]);
   assert.ok(manifest.files["feedback/privacy/index.html"]);
