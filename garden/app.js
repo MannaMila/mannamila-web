@@ -38,7 +38,7 @@ const normalizeAvailability = (value) => ({
 const availabilityUrl = new URL("availability.json", document.currentScript?.src || window.location.href);
 
 const FETCH_FAILED_COPY = Object.freeze({
-  status: "Store availability could not be checked just now. Reload the page to try again.",
+  status: "Couldn't check store availability right now. Reload the page to try again.",
   kicker: "iPhone and Android",
   label: "App availability",
 });
@@ -48,27 +48,27 @@ const availabilityCopy = ({ android, ios }) => {
   const onIos = ios.state === "available";
   if (onAndroid && onIos) {
     return {
-      status: "On the App Store for iPhone and on Google Play for Android.",
+      status: "Available on the App Store for iPhone and iPad, and on Google Play for Android.",
       kicker: "On the App Store and Google Play",
       label: "Get the app",
     };
   }
   if (onIos) {
     return {
-      status: "On the App Store for iPhone. The Android version is still in testing.",
+      status: "Available on the App Store for iPhone and iPad. The Android app is still in testing.",
       kicker: "On the App Store",
       label: "Get the app",
     };
   }
   if (onAndroid) {
     return {
-      status: "On Google Play for Android. The iPhone version is still in testing.",
+      status: "Available on Google Play for Android. The iPhone and iPad app is still in testing.",
       kicker: "On Google Play",
       label: "Get the app",
     };
   }
   return {
-    status: "Mila Garden is in testing on iPhone and Android. It is not in the App Store or Google Play yet.",
+    status: "Mila Garden is in testing for iPhone, iPad, and Android. It isn't on the App Store or Google Play yet.",
     kicker: "In testing on iPhone and Android",
     label: "App availability",
   };

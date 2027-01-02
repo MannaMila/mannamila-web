@@ -248,8 +248,8 @@ for (const expected of [
   "hours of direct sun",
   "hardiness zone",
   "Frost and weather alerts.",
-  "Your saved garden is stored on your phone.",
-  "hours of direct sun the spot can get",
+  "Your garden stays on your phone.",
+  "daily hours of direct sun across the growing season",
   "data-cookie-choice",
   "data-get-label",
   "Google Play",
@@ -412,7 +412,7 @@ for (const [name, availability] of [...Object.entries(states), ["failed", null]]
   const expectLive = { testing: [], iosOnly: ["ios", "ios"], androidOnly: ["android", "android"], both: ["ios", "android", "ios", "android"], untrusted: [], failed: [] }[name];
   assert.deepEqual(live, expectLive, `${name}: store buttons shown`);
   assert.equal(run.labels[0].textContent, live.length ? "Get the app" : "App availability", `${name}: header label`);
-  if (name === "failed") assert.match(run.copies[0].textContent, /could not be checked/, "a failed fetch says so");
+  if (name === "failed") assert.match(run.copies[0].textContent, /Couldn't check store availability/, "a failed fetch says so");
   if (name === "testing") assert.match(run.copies[0].textContent, /in testing/);
 }
 // Events: one per store click with its placement; the first play only; nothing breaks without gtag.
@@ -437,9 +437,13 @@ for (const [name, availability] of [...Object.entries(states), ["failed", null]]
 const landingCopy = [pageCopy(index), pageCopy(getPage), vtt, ...renderedCopy].join(" ");
 const pricing = /\b(?:free|price[sd]?|pricing|cost|costs|\$\s?\d|USD|purchase[sd]?|buy|unlock(?:s|ed)?|subscription|trial|premium|paid|pay|upgrade|in-app)\b/i;
 assert.doesNotMatch(landingCopy, pricing, "no pricing wording on the landing page");
-const banned = /\b(?:seamless(?:ly)?|effortless(?:ly)?|unlock|elevate[sd]?|empower(?:s|ing)?|journey|powerful|smart|magic(?:al)?|reimagine[sd]?|delve[sd]?|AI)\b|\bnot\s+[^.,;<]{1,40},\s+but\b|It['’]s not just/i;
+const banned = /\b(?:seamless(?:ly)?|effortless(?:ly)?|unlock|elevate[sd]?|empower(?:s|ing)?|journey|powerful|smart|magic(?:al)?|reimagine[sd]?|delve[sd]?|leverage[sd]?|robust|comprehensive|crucial|underscore[sd]?|showcase[sd]?|meticulous(?:ly)?|furthermore|moreover|additionally|AI)\b|\bnot\s+[^.,;<]{1,40},\s+but\b|It['’]s not just/i;
 assert.doesNotMatch(landingCopy, banned, "banned words or phrasing on the landing page");
-assert.doesNotMatch(landingCopy, /—|&mdash;/, "no em dashes in the landing page's visible copy");
+for (const route of routes) {
+  const withoutButtonLabel = pageCopy(route.html).split("Share with my AI assistant (ChatGPT, Claude, Gemini, etc.)").join("");
+  assert.doesNotMatch(withoutButtonLabel, /—|&mdash;/, `${route.name}: no em dashes in visible copy`);
+  assert.doesNotMatch(withoutButtonLabel, banned, `${route.name}: banned AI-trope words or phrasing`);
+}
 assert.doesNotMatch(index, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u, "no emoji");
 assert.doesNotMatch(index, /OpenAI|ChatGPT|Claude|Gemini|Anthropic/, "no provider names on the landing page");
 
@@ -471,12 +475,12 @@ assert.doesNotMatch(app, /amplitude|fetch\(\s*["']https?:/i, "app.js makes no of
 
 // --- Privacy, terms, support. ---
 for (const expected of [
-  "Mila Garden — Privacy Policy",
+  "Mila Garden Privacy Policy",
   "<strong>Allow analytics cookies</strong> and <strong>No thanks</strong>",
   "the site does not load Google's analytics script",
   "Global Privacy Control or Do Not Track signal,</strong> the site treats it as \"No thanks\"",
   "mila-garden-analytics-choice",
-  "Two separate counters cover this page.",
+  "We count visits to garden.mannamila.com/agents in two separate ways.",
   "those signals apply to this browser script only",
   "<strong>Testing builds</strong> for invited testers",
   "We have not yet published a retention period",
@@ -490,7 +494,7 @@ for (const expected of [
   "Amplitude",
   "random install ID",
   "Share app activity",
-  "On Android, iPhone and iPad, usage sharing is on by default",
+  "On Android, iPhone, and iPad, usage sharing is on by default",
   "displays a notice before it collects or sends any event",
   "including build 48, ask first instead",
   "clears events waiting to be sent",

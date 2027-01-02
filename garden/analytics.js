@@ -135,7 +135,7 @@
 
     const show = (fromLink) => {
       if (blockedBySignal) {
-        text.textContent = "Your browser asks sites not to track you, so this site uses no analytics cookies.";
+        text.textContent = "Your browser asks sites not to track you, so this site doesn't use analytics cookies.";
         yes.hidden = true;
         no.hidden = true;
       } else {

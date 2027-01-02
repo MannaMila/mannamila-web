@@ -36,8 +36,8 @@ try {
   assert.equal(apply.status, 0, apply.stderr);
   assert.match(await readFile(join(target, "index.html"), "utf8"), /Mila Garden/);
   assert.match(await readFile(join(target, "404.html"), "utf8"), /Page not found/);
-  assert.match(await readFile(join(target, "privacy/index.html"), "utf8"), /Mila Garden — Privacy Policy/);
-  assert.match(await readFile(join(target, "terms/index.html"), "utf8"), /Mila Garden — Terms/);
+  assert.match(await readFile(join(target, "privacy/index.html"), "utf8"), /Mila Garden Privacy Policy/);
+  assert.match(await readFile(join(target, "terms/index.html"), "utf8"), /Mila Garden Terms/);
   assert.match(await readFile(join(target, "support/index.html"), "utf8"), /Mila Garden Support/);
   assert.match(await readFile(join(target, "agents/index.html"), "utf8"), /Reading a garden shared from Mila Garden/);
   assert.match(await readFile(join(target, "agents/track.js"), "utf8"), /assistant_link_opened/);
